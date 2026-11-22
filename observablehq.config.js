@@ -66,7 +66,7 @@ const cermatAssetsFiles = getFilesRecursive(`./src/cermat`).filter(d => d.endsWi
 
 const cermatKeys = Object.keys(Object.groupBy(cermatFolders.map(d => parseCode(d)), d => `${d.subject}-${d.period}`))
 
-
+const miniApps = ['form', 'chatstepper', 'calculator', 'colorexpression','colorpalete','print', 'drag'];
 // See https://observablehq.com/framework/config for documentation.
 export default {
   // The app’s title; used in the sidebar and webpage titles.
@@ -160,8 +160,8 @@ export default {
     .concat(cermatFolders.filter(d => d.startsWith("M")).map(d => `/cermat/word-problems-${d}`))
     .concat(cermatFolders.filter(d => d.startsWith("M")).map(d => `/cermat/word-problems-${d}.tldr`))
     .concat(cermatFolders.filter(d => d.startsWith("M")).map(d => `/cermat/word-problems-${d}.json`))
-    .concat(ctEduFolders.flatMap(d => ['form', 'chatstepper', 'calculator', 'colorexpression','colorpalete','print'].map(app => `/apps/ctedu-${app}-${d}`)))
-    .concat(cermatFolders.flatMap(d => ['form', 'chatstepper', 'calculator', 'colorexpression','colorpalete','print'].map(app => `/apps/cermat-${app}-${d}`)))
+    .concat(ctEduFolders.flatMap(d => miniApps.map(app => `/apps/ctedu-${app}-${d}`)))
+    .concat(cermatFolders.flatMap(d => miniApps.map(app => `/apps/cermat-${app}-${d}`)))
     // .concat(quizes.filter(d => d.subject == "math").flatMap(d => d.codes).map(code => `/data/math-answers-${code}.json`))
     // .concat(quizes.filter(d => d.subject == "math").flatMap(d => d.codes).map(code => `/data/math-geometry-${code}.json`))
     // .concat(quizes.filter(d => d.subject == "math").flatMap(d => d.codes).filter(code => code == "M9D-2025").map(code => `/notebook-${code}`))
