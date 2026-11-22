@@ -50,8 +50,9 @@ const assets = assetsData.filter((({code}) => parseCode(code).period == observab
                 <div class="v-stack v-stack--m">
                   <a class="h-stack h-stack--s" href="../apps/cermat-form-${code}" title="Vyplnění odpovědí"><i class="fa fa-file-waveform"></i><span>Vyplňovačka</span></a>
                   ${subject == "math" ? html.fragment`<a class="h-stack h-stack--s" href="../apps/cermat-calculator-${code}" title="Kalkulačka"><i class="fa fa-calculator"></i><span>Kalkulačka</span></a>
-                  <a class="h-stack h-stack--s" href="../apps/cermat-chatstepper-${code}" title="Rozhodovačka"><i class="fa fa-diagram-project"></i><span>Rozhodovačka</span></a>
-                  <a class="h-stack h-stack--s" href="../apps/cermat-colorexpression-${code}" title="Obarvovačka"><i class="fa fa-palette"></i><span>Rozpad výpočtu</span></a>`:''}
+                  <a class="h-stack h-stack--s" href="../apps/cermat-chatstepper-${code}" title="Rozhodovačka"><i class="fa fa-diagram-project"></i><span>Rozhodovačka</span></a>                  
+                  <a class="h-stack h-stack--s" href="../apps/cermat-colorexpression-${code}" title="Obarvovačka"><i class="fa fa-palette"></i><span>Rozpad výpočtu</span></a>
+                  <a class="h-stack h-stack--s" href="../apps/cermat-drag-${code}" title="Přesouvačka"><i class="fa fa-hand-paper"></i><span>Přesouvačka</span></a>`:''}
                 </div>
               </div>
               ${subject == "math" ? html`<button  popovertarget=popover-data-${code}>Data<i class="fas fa-caret-down"></i></button>

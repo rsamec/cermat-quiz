@@ -203,7 +203,7 @@ function evaluate(tokens, expr, values) {
         throw new Error(f + " is not a function");
       }
     } else if (type === IFUNDEF) {
-      nstack.push(function() {
+      nstack.push((function() {
         var n22 = nstack.pop();
         var args2 = [];
         var argCount2 = item.value;
@@ -224,7 +224,7 @@ function evaluate(tokens, expr, values) {
         });
         values[n12] = f2;
         return f2;
-      }());
+      })());
     } else if (type === IEXPR) {
       nstack.push(createExpressionEvaluator(item, expr));
     } else if (type === IEXPREVAL) {
@@ -251,8 +251,7 @@ function evaluate(tokens, expr, values) {
   return nstack[0] === 0 ? 0 : resolveExpression(nstack[0], values);
 }
 function createExpressionEvaluator(token, expr, values) {
-  if (isExpressionEvaluator(token))
-    return token;
+  if (isExpressionEvaluator(token)) return token;
   return {
     type: IEXPREVAL,
     value: function(scope) {
@@ -373,8 +372,7 @@ function expressionToString(tokens, toJS) {
       nstack.push("[" + args.join(", ") + "]");
     } else if (type === IEXPR) {
       nstack.push("(" + expressionToString(item.value, toJS) + ")");
-    } else if (type === IENDSTATEMENT)
-      ;
+    } else if (type === IENDSTATEMENT) ;
     else {
       throw new Error("invalid Expression");
     }
@@ -990,8 +988,7 @@ ParserState.prototype.pushExpression = function(instr, exprInstr) {
   }
 };
 ParserState.prototype.parseUntilEndStatement = function(instr, exprInstr) {
-  if (!this.accept(TSEMICOLON))
-    return false;
+  if (!this.accept(TSEMICOLON)) return false;
   if (this.nextToken && this.nextToken.type !== TEOF && !(this.nextToken.type === TPAREN && this.nextToken.value === ")")) {
     exprInstr.push(new Instruction(IENDSTATEMENT));
   }
@@ -1249,15 +1246,12 @@ function cosh(a) {
   return (Math.exp(a) + Math.exp(-a)) / 2;
 }
 function tanh(a) {
-  if (a === Infinity)
-    return 1;
-  if (a === -Infinity)
-    return -1;
+  if (a === Infinity) return 1;
+  if (a === -Infinity) return -1;
   return (Math.exp(a) - Math.exp(-a)) / (Math.exp(a) + Math.exp(-a));
 }
 function asinh(a) {
-  if (a === -Infinity)
-    return a;
+  if (a === -Infinity) return a;
   return Math.log(a + Math.sqrt(a * a + 1));
 }
 function acosh(a) {
@@ -1389,8 +1383,7 @@ function roundTo(value, exp) {
   return +(value[0] + "e" + (value[1] ? +value[1] + exp : exp));
 }
 function setVar(name, value, variables) {
-  if (variables)
-    variables[name] = value;
+  if (variables) variables[name] = value;
   return value;
 }
 function arrayIndex(array, index) {
@@ -1611,6 +1604,30 @@ Parser.prototype.isOperatorEnabled = function(op) {
   return !(optionName in operators) || !!operators[optionName];
 };
 
+// src/utils/color.utils.js
+var colors = {
+  darkred: "#e7040f",
+  // red: "#ff4136",
+  // lightred: "#ff725c",
+  orange: "#ff6300",
+  yellow: "#ffd700",
+  // lightyellow: "#fbf1a9",
+  purple: "#5e2ca5",
+  // lightpurple: "#a463f2",
+  darkpink: "#d5008f",
+  hotpink: "#ff41b4",
+  pink: "#ff80cc",
+  // lightpink: "#ffa3d7",
+  darkgreen: "#137752",
+  green: "#19a974",
+  //lightgreen: "#9eebcf",
+  navy: "#001b44",
+  // darkblue: "#1b4b98",
+  blue: "#266bd9",
+  lightblue: "#96ccff",
+  gold: "#ffb700"
+};
+
 // src/utils/math-solver.ts
 var parser = new Parser({
   operators: {
@@ -1775,8 +1792,7 @@ function checkFraction(str) {
 }
 function parseFraction(str) {
   const match = fractionRegex.exec(str);
-  if (!match)
-    return null;
+  if (!match) return null;
   return [Number(match[1]), Number(match[2])];
 }
 function getFraction(str) {
@@ -1820,10 +1836,8 @@ function solveLinearEquation(lhs, rhs, variable = "x") {
   const a = terms[variable] || 0;
   const b = terms.constant || 0;
   if (a === 0) {
-    if (b === 0)
-      throw "Infinite solutions (identity)";
-    else
-      throw "No solution";
+    if (b === 0) throw "Infinite solutions (identity)";
+    else throw "No solution";
   }
   const x = -b / a;
   return x;
@@ -1851,8 +1865,7 @@ var LinearSolver = /* @__PURE__ */ (() => {
           const top = ops[ops.length - 1];
           if (associativity[token] === "L" && precedence[token] <= precedence[top] || associativity[token] === "R" && precedence[token] < precedence[top]) {
             output.push(ops.pop());
-          } else
-            break;
+          } else break;
         }
         ops.push(token);
       } else if (token === "(") {
@@ -1864,8 +1877,7 @@ var LinearSolver = /* @__PURE__ */ (() => {
         ops.pop();
       }
     });
-    while (ops.length)
-      output.push(ops.pop());
+    while (ops.length) output.push(ops.pop());
     return output;
   }
   function evalRPN(rpn, variable) {
@@ -2066,28 +2078,6 @@ var QuadraticSolver = /* @__PURE__ */ (() => {
     subtractTerms
   };
 })();
-var colors = {
-  darkred: "#e7040f",
-  // red: "#ff4136",
-  // lightred: "#ff725c",
-  orange: "#ff6300",
-  yellow: "#ffd700",
-  // lightyellow: "#fbf1a9",
-  purple: "#5e2ca5",
-  // lightpurple: "#a463f2",
-  darkpink: "#d5008f",
-  hotpink: "#ff41b4",
-  pink: "#ff80cc",
-  // lightpink: "#ffa3d7",
-  darkgreen: "#137752",
-  green: "#19a974",
-  //lightgreen: "#9eebcf",
-  navy: "#001b44",
-  // darkblue: "#1b4b98",
-  blue: "#266bd9",
-  lightblue: "#96ccff",
-  gold: "#ffb700"
-};
 function tokensToTex(tokens, opts = {}) {
   const options = {
     mulSymbol: "\\cdot",
@@ -2330,7 +2320,6 @@ function escapeValue2(v) {
   return v;
 }
 export {
-  colors,
   evalExpression,
   evaluate2 as evaluate,
   evaluateNodeToNumber,

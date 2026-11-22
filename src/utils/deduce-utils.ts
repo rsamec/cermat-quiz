@@ -2,7 +2,9 @@ import { formatAngle, inferenceRule, nthQuadraticElements, isNumber, isQuantityP
 import type { Predicate, Container, Rate, ComparisonDiff, Comparison, Quota, Transfer, Delta, EntityDef, RatioComparison, PredicateKind, PartWholeRatio } from "../components/math.js"
 import { partionArray } from '../utils/common-utils.js';
 import { inferenceRuleWithQuestion } from "../math/math-configure.js"
-import { evaluate, substitute, toEquationExprAsTex, colors, toEquationExprAsText } from "./math-solver.js"
+import { evaluate, substitute, toEquationExprAsTex, toEquationExprAsText } from "./math-solver.js"
+import { colors } from "../utils/color.utils.js";
+
 import Fraction from 'fraction.js';
 
 type PredicateLabel = { labelKind?: 'input' | 'deduce', label?: number }
@@ -251,8 +253,7 @@ export function computeTreeMetrics(
 }
 
 export function jsonToMarkdownTree(node, level = 0, parentContext: DeduceContext) {
-  const indent = "  ".repeat(level); // Two spaces for each level
-  let markdown = [];
+  const indent = "  ".repeat(level); // Two spaces for each level  
   const colorsMap = Object.entries(isObjectContext(parentContext) ? parentContext.colors ?? {} : {});
   const bgColorsMap = Object.entries(isObjectContext(parentContext) ? parentContext.bgColors ?? {} : {});
 
@@ -264,27 +265,30 @@ export function jsonToMarkdownTree(node, level = 0, parentContext: DeduceContext
     const color = textColor ?? bgColor;
 
     const useColor = level > 0 && color != null;
-    markdown.push(`${indent}- ${formatPredicate(node, useColor ? colorFormattingFunc(0, color, parentContext) : mdFormattingFunc(0, parentContext))}${useColor ? ` {onclick=highlightVariable(event,'${parentContext.uniqueId}${textColor != null ? `color${textColor}` : `bgcolor${bgColor}`}','${color}')}` : ''}\n`);
-    return markdown;
+    return [`${indent}- ${formatPredicate(node, useColor ? colorFormattingFunc(0, color, parentContext) : mdFormattingFunc(0, parentContext))}${useColor ? ` {onclick=highlightVariable(event,'${parentContext.uniqueId}${textColor != null ? `color${textColor}` : `bgcolor${bgColor}`}','${color}')}` : ''}\n`];
   }
 
 
   // Process children recursively
-  if (node.children && Array.isArray(node.children)) {
-    for (let i = node.children.length - 1; i >= 0; i--) {
+  let markdown = []  
+  if (node.children && Array.isArray(node.children)) {    
+    //for (let i = node.children.length - 1; i >= 0; i--) {
+    for (let i = 0;i != node.children.length; i++) {
       const child = node.children[i];
       const isConclusion = i === node.children.length - 1;
       if (isConclusion && isStringContext(node.context)) markdown.push(`${indent}- *${node.context.text}*\n`)
-      markdown = markdown.concat(jsonToMarkdownTree(child, level + (isConclusion ? 0 : 1), mergeWithParent(node.context, parentContext)))
-      //evaluate deeply only top level value
-      if (parentContext != null) {
-        parentContext.depth = 0;
+      if (isConclusion){
+        markdown.unshift(...jsonToMarkdownTree(child, level + (isConclusion ? 0 : 1), mergeWithParent(node.context, parentContext)))
       }
+      else {
+        //evaluate deeply only top level value  -  {...parentContext, depth: 0}
+        markdown.push(...jsonToMarkdownTree(child, level + (isConclusion ? 0 : 1), mergeWithParent(node.context, {...parentContext, depth: 0})))
+      }      
     }
   }
 
 
-  return markdown
+  return markdown;
 }
 var nextId = 0;
 export function jsonToMermaidMindMap(node) {

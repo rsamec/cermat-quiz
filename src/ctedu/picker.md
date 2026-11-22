@@ -34,6 +34,7 @@ const ctEduFolders = await FileAttachment("../ctedu/folders.json").json();
                   <a class="h-stack h-stack--s" href="../apps/ctedu-calculator-${period}" title="Kalkulačka"><i class="fa fa-calculator"></i><span>Kalkulačka</span></a>
                   <a class="h-stack h-stack--s" href="../apps/ctedu-chatstepper-${period}" title="Rozhodovačka"><i class="fa fa-diagram-project"></i><span>Rozhodovačka</span></a>
                   <a class="h-stack h-stack--s" href="../apps/ctedu-colorexpression-${period}" title="Obarvovačka"><i class="fa fa-palette"></i><span>Rozpad výpočtu</span></a>
+                  <a class="h-stack h-stack--s" href="../apps/ctedu-drag-${period}" title="Přesouvačka"><i class="fa fa-hand-paper"></i><span>Přesouvačka</span></a>
                 </div>
               </div>
               <button  popovertarget=popover-data-${period}>Data<i class="fas fa-caret-down"></i></button>

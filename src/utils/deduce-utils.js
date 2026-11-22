@@ -2022,8 +2022,7 @@ function inferPartToPartRule(a, partToPartRatio, nth) {
   const matchedWhole = matchAgent(partToPartRatio.whole, a);
   let sourcePartIndex = partToPartRatio.parts.findIndex((d) => matchAgent(d, a));
   const targetPartIndex = nth != null ? partToPartRatio.parts.findIndex((d) => d === nth.agent) : matchAgent(partToPartRatio[0], a) ? 0 : partToPartRatio.parts.length - 1;
-  if (sourcePartIndex == -1)
-    sourcePartIndex = 0;
+  if (sourcePartIndex == -1) sourcePartIndex = 0;
   const partsSum = `(${partToPartRatio.ratios.join(" + ")})`;
   return {
     name: partToPartRule.name,
@@ -2128,8 +2127,7 @@ function nthPartFactorByRule(multi, factor, nthPart) {
   const multiplePartByFactor = (arr) => arr.reduce((out, d, i) => {
     if (i === partIndex) {
       out.push(...[...Array(factor)].map((_) => d));
-    } else
-      out.push(d);
+    } else out.push(d);
     return out;
   }, []);
   return {
@@ -2328,29 +2326,19 @@ function inferenceRuleEx(...args) {
   }
   if (["sum-combine", "sum", "product-combine", "product", "gcd", "lcd", "sequence", "tuple", "eval-expr", "eval-formula", "alligation"].includes(last2?.kind)) {
     const arr = [a, b].concat(rest.slice(0, -1));
-    if (last2.kind === "sequence")
-      return inferToSequenceRule(arr);
-    if (last2.kind === "gcd")
-      return inferGcdRule(arr, last2);
-    if (last2.kind === "lcd")
-      return inferLcdRule(arr, last2);
-    if (last2.kind === "eval-expr" || last2.kind === "eval-formula")
-      return inferEvalToQuantityRule(arr, last2);
-    if (last2.kind === "tuple")
-      return tupleRule(arr, last2);
-    if (["product-combine", "product"].includes(last2.kind))
-      return inferProductRule(arr, last2);
-    if (["sum-combine", "sum"].includes(last2.kind))
-      return inferSumRule(arr, last2);
-    if (last2.kind === "alligation")
-      return inferAlligationRule(arr, last2);
+    if (last2.kind === "sequence") return inferToSequenceRule(arr);
+    if (last2.kind === "gcd") return inferGcdRule(arr, last2);
+    if (last2.kind === "lcd") return inferLcdRule(arr, last2);
+    if (last2.kind === "eval-expr" || last2.kind === "eval-formula") return inferEvalToQuantityRule(arr, last2);
+    if (last2.kind === "tuple") return tupleRule(arr, last2);
+    if (["product-combine", "product"].includes(last2.kind)) return inferProductRule(arr, last2);
+    if (["sum-combine", "sum"].includes(last2.kind)) return inferSumRule(arr, last2);
+    if (last2.kind === "alligation") return inferAlligationRule(arr, last2);
     return null;
   } else if (last2?.kind === "ratios" && args.length > 3) {
     const arr = [a, b].concat(rest.slice(0, -1));
-    if (arr.every((d) => d.kind === "comp-ratio"))
-      return inferConvertRatioCompareToRatiosRule(arr, last2);
-    if (arr.every((d) => d.kind === "cont"))
-      return inferToRatiosRule(arr, last2);
+    if (arr.every((d) => d.kind === "comp-ratio")) return inferConvertRatioCompareToRatiosRule(arr, last2);
+    if (arr.every((d) => d.kind === "cont")) return inferToRatiosRule(arr, last2);
     return null;
   } else if (a.kind === "eval-option" || b.kind === "eval-option") {
     if (a.kind === "eval-option") {
@@ -2361,34 +2349,20 @@ function inferenceRuleEx(...args) {
       return null;
     }
   } else if (a.kind === "cont" && b.kind == "cont") {
-    if (kind === "comp-diff")
-      return inferToCompareDiffRule(a, b, last2);
-    if (kind === "scale" || kind === "scale-invert")
-      return inferToScaleRule(a, b, last2);
-    if (kind === "slide" || kind === "slide-invert")
-      return infetToSlideRule(a, b, last2);
-    if (kind === "diff")
-      return inferToDifferenceRule(a, b, last2);
-    if (kind === "quota")
-      return inferToQuotaRule(a, b, last2);
-    if (kind === "delta")
-      return inferToDeltaRule(a, b, last2);
-    if (kind === "pythagoras")
-      return inferPythagorasRule(a, b, last2);
-    if (kind === "triangle-angle")
-      return inferTriangleAngleRule(a, b, last2);
-    if (kind === "rate")
-      return inferToRateRule(a, b, last2);
-    if (kind === "ratios")
-      return inferToRatiosRule([a, b], last2);
-    if (kind === "comp-ratio")
-      return inferToRatioCompareRule(a, b, last2);
-    if (kind === "ratio")
-      return inferToPartWholeRatio(a, b, last2);
-    if (kind === "linear-equation")
-      return inferSolveEquationRule(a, b, last2);
-    if (kind === "quadratic-equation")
-      return inferSolveEquationRule(a, b, last2);
+    if (kind === "comp-diff") return inferToCompareDiffRule(a, b, last2);
+    if (kind === "scale" || kind === "scale-invert") return inferToScaleRule(a, b, last2);
+    if (kind === "slide" || kind === "slide-invert") return infetToSlideRule(a, b, last2);
+    if (kind === "diff") return inferToDifferenceRule(a, b, last2);
+    if (kind === "quota") return inferToQuotaRule(a, b, last2);
+    if (kind === "delta") return inferToDeltaRule(a, b, last2);
+    if (kind === "pythagoras") return inferPythagorasRule(a, b, last2);
+    if (kind === "triangle-angle") return inferTriangleAngleRule(a, b, last2);
+    if (kind === "rate") return inferToRateRule(a, b, last2);
+    if (kind === "ratios") return inferToRatiosRule([a, b], last2);
+    if (kind === "comp-ratio") return inferToRatioCompareRule(a, b, last2);
+    if (kind === "ratio") return inferToPartWholeRatio(a, b, last2);
+    if (kind === "linear-equation") return inferSolveEquationRule(a, b, last2);
+    if (kind === "quadratic-equation") return inferSolveEquationRule(a, b, last2);
     return inferToCompareRule(a, b);
   } else if (a.kind === "delta" && b.kind == "delta") {
     return inferToCompareRule(a, b);
@@ -2680,10 +2654,8 @@ function findPositionInQuadraticSequence(nthTermValue, first, second, secondDiff
   }
   const n1 = (-B + Math.sqrt(delta)) / (2 * A);
   const n2 = (-B - Math.sqrt(delta)) / (2 * A);
-  if (Number.isInteger(n1) && n1 > 0)
-    return n1;
-  if (Number.isInteger(n2) && n2 > 0)
-    return n2;
+  if (Number.isInteger(n1) && n1 > 0) return n1;
+  if (Number.isInteger(n2) && n2 > 0) return n2;
   throw new Error("The given values do not correspond to a valid position in the sequence.");
 }
 function primeFactorization(numbers) {
@@ -2751,9 +2723,11 @@ function computeOtherAngle(a, relationship) {
   switch (relationship) {
     case "complementary":
       return isNumber(quantity) ? 90 - quantity : wrapToQuantity(`90 - a.quantity`, { a });
+    // Sum must be 90°
     case "supplementary":
     case "sameSide":
       return isNumber(quantity) ? 180 - quantity : wrapToQuantity(`180 - a.quantity`, { a });
+    // Sum must be 180°      
     case "opposite":
     case "corresponding":
     case "alternate":
@@ -2764,10 +2738,13 @@ function computeOtherAngle(a, relationship) {
     case "equilateral-triangle":
     case "opposite-in-parallelogram":
       return isNumber(quantity) ? quantity : wrapToQuantity(`a.quantity`, { a });
+    // Equal angles
     case "isosceles-triangle-at-the-apex":
       return isNumber(quantity) ? 180 - quantity * 2 : wrapToQuantity(`180 - (a.quantity * 2)`, { a });
+    // apex compute
     case "isosceles-triangle-at-the-base":
       return isNumber(quantity) ? (180 - quantity) / 2 : wrapToQuantity(`(180 - a.quantity) / 2`, { a });
+    // base compute
     default:
       throw "Unknown Angle Relationship";
   }
@@ -2857,16 +2834,14 @@ function complementAgent(a, b) {
   return a.filter((x) => !setB.has(x));
 }
 function intersection(...arrays) {
-  if (arrays.length === 0)
-    return [];
+  if (arrays.length === 0) return [];
   arrays.sort((a, b) => a.length - b.length);
   return arrays[0].filter(
     (item) => arrays.slice(1).every((arr) => arr.includes(item))
   );
 }
 function complementSingleAgent(a, arr) {
-  if (a.length === 1)
-    return a[0];
+  if (a.length === 1) return a[0];
   const complements = complementAgent(a, arr.length > 1 ? intersection(...arr) : arr[0]);
   return singleAgent(complements.join());
 }
@@ -2928,8 +2903,7 @@ function formatNumber(d) {
   return d.toLocaleString("cs-CZ", { maximumFractionDigits: 6, minimumFractionDigits: 0 });
 }
 function formatRatio(d, asPercent) {
-  if (asPercent)
-    return `${formatNumber(d * 100)}`;
+  if (asPercent) return `${formatNumber(d * 100)}`;
   return globalFormatRatioAsLatex ? helpers.convertToFractionAsLatex(d) : d > -2 && d < 2 ? helpers.convertToFraction(d) : formatNumber(d);
 }
 function containerQuestion(d) {
@@ -2995,12 +2969,10 @@ function partionArray(array, predicate) {
 }
 
 // node_modules/fraction.js/dist/fraction.mjs
-if (typeof BigInt === "undefined")
-  BigInt = function(n) {
-    if (isNaN(n))
-      throw new Error("");
-    return n;
-  };
+if (typeof BigInt === "undefined") BigInt = function(n) {
+  if (isNaN(n)) throw new Error("");
+  return n;
+};
 var C_ZERO = BigInt(0);
 var C_ONE = BigInt(1);
 var C_TWO = BigInt(2);
@@ -3415,15 +3387,13 @@ Fraction.prototype = {
         return newFraction((this["s"] * this["n"]) ** P["n"], this["d"] ** P["n"]);
       }
     }
-    if (this["s"] < C_ZERO)
-      return null;
+    if (this["s"] < C_ZERO) return null;
     let N = factorize(this["n"]);
     let D = factorize(this["d"]);
     let n = C_ONE;
     let d = C_ONE;
     for (let k in N) {
-      if (k === "1")
-        continue;
+      if (k === "1") continue;
       if (k === "0") {
         n = C_ZERO;
         break;
@@ -3431,18 +3401,15 @@ Fraction.prototype = {
       N[k] *= P["n"];
       if (N[k] % P["d"] === C_ZERO) {
         N[k] /= P["d"];
-      } else
-        return null;
+      } else return null;
       n *= BigInt(k) ** N[k];
     }
     for (let k in D) {
-      if (k === "1")
-        continue;
+      if (k === "1") continue;
       D[k] *= P["n"];
       if (D[k] % P["d"] === C_ZERO) {
         D[k] /= P["d"];
-      } else
-        return null;
+      } else return null;
       d *= BigInt(k) ** D[k];
     }
     if (P["s"] < C_ZERO) {
@@ -3457,8 +3424,7 @@ Fraction.prototype = {
    */
   "log": function(a, b) {
     parse(a, b);
-    if (this["s"] <= C_ZERO || P["s"] <= C_ZERO)
-      return null;
+    if (this["s"] <= C_ZERO || P["s"] <= C_ZERO) return null;
     const allPrimes = {};
     const baseFactors = factorize(P["n"]);
     const T1 = factorize(P["d"]);
@@ -3471,13 +3437,11 @@ Fraction.prototype = {
       numberFactors[prime] = (numberFactors[prime] || C_ZERO) - T2[prime];
     }
     for (const prime in baseFactors) {
-      if (prime === "1")
-        continue;
+      if (prime === "1") continue;
       allPrimes[prime] = true;
     }
     for (const prime in numberFactors) {
-      if (prime === "1")
-        continue;
+      if (prime === "1") continue;
       allPrimes[prime] = true;
     }
     let retN = null;
@@ -4923,7 +4887,7 @@ function evaluate(tokens, expr, values) {
         throw new Error(f + " is not a function");
       }
     } else if (type === IFUNDEF) {
-      nstack.push(function() {
+      nstack.push((function() {
         var n22 = nstack.pop();
         var args2 = [];
         var argCount2 = item.value;
@@ -4944,7 +4908,7 @@ function evaluate(tokens, expr, values) {
         });
         values[n12] = f2;
         return f2;
-      }());
+      })());
     } else if (type === IEXPR) {
       nstack.push(createExpressionEvaluator(item, expr));
     } else if (type === IEXPREVAL) {
@@ -4971,8 +4935,7 @@ function evaluate(tokens, expr, values) {
   return nstack[0] === 0 ? 0 : resolveExpression(nstack[0], values);
 }
 function createExpressionEvaluator(token, expr, values) {
-  if (isExpressionEvaluator(token))
-    return token;
+  if (isExpressionEvaluator(token)) return token;
   return {
     type: IEXPREVAL,
     value: function(scope) {
@@ -5093,8 +5056,7 @@ function expressionToString(tokens, toJS) {
       nstack.push("[" + args.join(", ") + "]");
     } else if (type === IEXPR) {
       nstack.push("(" + expressionToString(item.value, toJS) + ")");
-    } else if (type === IENDSTATEMENT)
-      ;
+    } else if (type === IENDSTATEMENT) ;
     else {
       throw new Error("invalid Expression");
     }
@@ -5710,8 +5672,7 @@ ParserState.prototype.pushExpression = function(instr, exprInstr) {
   }
 };
 ParserState.prototype.parseUntilEndStatement = function(instr, exprInstr) {
-  if (!this.accept(TSEMICOLON))
-    return false;
+  if (!this.accept(TSEMICOLON)) return false;
   if (this.nextToken && this.nextToken.type !== TEOF && !(this.nextToken.type === TPAREN && this.nextToken.value === ")")) {
     exprInstr.push(new Instruction(IENDSTATEMENT));
   }
@@ -5969,15 +5930,12 @@ function cosh(a) {
   return (Math.exp(a) + Math.exp(-a)) / 2;
 }
 function tanh(a) {
-  if (a === Infinity)
-    return 1;
-  if (a === -Infinity)
-    return -1;
+  if (a === Infinity) return 1;
+  if (a === -Infinity) return -1;
   return (Math.exp(a) - Math.exp(-a)) / (Math.exp(a) + Math.exp(-a));
 }
 function asinh(a) {
-  if (a === -Infinity)
-    return a;
+  if (a === -Infinity) return a;
   return Math.log(a + Math.sqrt(a * a + 1));
 }
 function acosh(a) {
@@ -6109,8 +6067,7 @@ function roundTo(value, exp) {
   return +(value[0] + "e" + (value[1] ? +value[1] + exp : exp));
 }
 function setVar(name, value, variables) {
-  if (variables)
-    variables[name] = value;
+  if (variables) variables[name] = value;
   return value;
 }
 function arrayIndex(array, index) {
@@ -6330,6 +6287,28 @@ Parser.prototype.isOperatorEnabled = function(op) {
   var operators = this.options.operators || {};
   return !(optionName in operators) || !!operators[optionName];
 };
+var colors = {
+  darkred: "#e7040f",
+  // red: "#ff4136",
+  // lightred: "#ff725c",
+  orange: "#ff6300",
+  yellow: "#ffd700",
+  // lightyellow: "#fbf1a9",
+  purple: "#5e2ca5",
+  // lightpurple: "#a463f2",
+  darkpink: "#d5008f",
+  hotpink: "#ff41b4",
+  pink: "#ff80cc",
+  // lightpink: "#ffa3d7",
+  darkgreen: "#137752",
+  green: "#19a974",
+  //lightgreen: "#9eebcf",
+  navy: "#001b44",
+  // darkblue: "#1b4b98",
+  blue: "#266bd9",
+  lightblue: "#96ccff",
+  gold: "#ffb700"
+};
 var parser = new Parser({
   operators: {
     add: true,
@@ -6414,7 +6393,7 @@ function uniqueBgColorsKey(key, context) {
 function recurExpr(node, level, requiredLevel = 0, parentContext = {}) {
   const quantity = node.quantity ?? node.ratio ?? {};
   const { context, expression } = quantity;
-  const colors2 = parentContext?.colors ?? {};
+  const colors22 = parentContext?.colors ?? {};
   const bgColors = parentContext?.bgColors ?? {};
   if (expression) {
     let expr = parser.parse(expression);
@@ -6424,7 +6403,7 @@ function recurExpr(node, level, requiredLevel = 0, parentContext = {}) {
       if (res.substitute != null) {
         expr = parser.parse(cleanUpExpression(expr, variable));
         if (level < requiredLevel) {
-          for (let [key, values] of Object.entries(colors2)) {
+          for (let [key, values] of Object.entries(colors22)) {
             if (values.includes(context[variable])) {
               expr = expr.substitute(variable, parser.parse(`color(${key},${variable},${uniqueColorsKey(key, parentContext)})`));
             }
@@ -6450,7 +6429,7 @@ function recurExpr(node, level, requiredLevel = 0, parentContext = {}) {
           if (level >= requiredLevel || Array.isArray(q)) {
             expr = expr.simplify({ [variable]: parentContext?.checkFraction && checkFraction(q) ? getFraction(q) : q });
           } else {
-            for (let [key, values] of Object.entries(colors2)) {
+            for (let [key, values] of Object.entries(colors22)) {
               if (values.includes(context[variable])) {
                 expr = expr.substitute(variable, parser.parse(`color(${key},${variable},${uniqueColorsKey(key, parentContext)})`));
                 if (baseQ != null) {
@@ -6490,8 +6469,7 @@ function checkFraction(str) {
 }
 function parseFraction(str) {
   const match = fractionRegex.exec(str);
-  if (!match)
-    return null;
+  if (!match) return null;
   return [Number(match[1]), Number(match[2])];
 }
 function getFraction(str) {
@@ -6531,10 +6509,8 @@ function solveLinearEquation(lhs, rhs, variable = "x") {
   const a = terms[variable] || 0;
   const b = terms.constant || 0;
   if (a === 0) {
-    if (b === 0)
-      throw "Infinite solutions (identity)";
-    else
-      throw "No solution";
+    if (b === 0) throw "Infinite solutions (identity)";
+    else throw "No solution";
   }
   const x = -b / a;
   return x;
@@ -6562,8 +6538,7 @@ var LinearSolver = /* @__PURE__ */ (() => {
           const top = ops[ops.length - 1];
           if (associativity[token] === "L" && precedence[token] <= precedence[top] || associativity[token] === "R" && precedence[token] < precedence[top]) {
             output.push(ops.pop());
-          } else
-            break;
+          } else break;
         }
         ops.push(token);
       } else if (token === "(") {
@@ -6575,8 +6550,7 @@ var LinearSolver = /* @__PURE__ */ (() => {
         ops.pop();
       }
     });
-    while (ops.length)
-      output.push(ops.pop());
+    while (ops.length) output.push(ops.pop());
     return output;
   }
   function evalRPN(rpn, variable) {
@@ -6777,28 +6751,6 @@ var QuadraticSolver = /* @__PURE__ */ (() => {
     subtractTerms
   };
 })();
-var colors = {
-  darkred: "#e7040f",
-  // red: "#ff4136",
-  // lightred: "#ff725c",
-  orange: "#ff6300",
-  yellow: "#ffd700",
-  // lightyellow: "#fbf1a9",
-  purple: "#5e2ca5",
-  // lightpurple: "#a463f2",
-  darkpink: "#d5008f",
-  hotpink: "#ff41b4",
-  pink: "#ff80cc",
-  // lightpink: "#ffa3d7",
-  darkgreen: "#137752",
-  green: "#19a974",
-  //lightgreen: "#9eebcf",
-  navy: "#001b44",
-  // darkblue: "#1b4b98",
-  blue: "#266bd9",
-  lightblue: "#96ccff",
-  gold: "#ffb700"
-};
 function tokensToTex(tokens, opts = {}) {
   const options = {
     mulSymbol: "\\cdot",
@@ -7063,6 +7015,30 @@ configure({
 });
 var inferenceRuleWithQuestion2 = inferenceRuleWithQuestion;
 
+// src/utils/color.utils.js
+var colors2 = {
+  darkred: "#e7040f",
+  // red: "#ff4136",
+  // lightred: "#ff725c",
+  orange: "#ff6300",
+  yellow: "#ffd700",
+  // lightyellow: "#fbf1a9",
+  purple: "#5e2ca5",
+  // lightpurple: "#a463f2",
+  darkpink: "#d5008f",
+  hotpink: "#ff41b4",
+  pink: "#ff80cc",
+  // lightpink: "#ffa3d7",
+  darkgreen: "#137752",
+  green: "#19a974",
+  //lightgreen: "#9eebcf",
+  navy: "#001b44",
+  // darkblue: "#1b4b98",
+  blue: "#266bd9",
+  lightblue: "#96ccff",
+  gold: "#ffb700"
+};
+
 // src/utils/deduce-utils.ts
 function axiomInput(predicate, label) {
   return {
@@ -7249,7 +7225,6 @@ function computeTreeMetrics(node, level = 0, levels = {}, predicates = [], rules
 }
 function jsonToMarkdownTree(node, level = 0, parentContext) {
   const indent = "  ".repeat(level);
-  let markdown = [];
   const colorsMap = Object.entries(isObjectContext(parentContext) ? parentContext.colors ?? {} : {});
   const bgColorsMap = Object.entries(isObjectContext(parentContext) ? parentContext.bgColors ?? {} : {});
   if (isPredicate(node)) {
@@ -7257,20 +7232,20 @@ function jsonToMarkdownTree(node, level = 0, parentContext) {
     const bgColor = isObjectContext(parentContext) ? bgColorsMap.find(([color2, arr]) => arr.includes(node))?.[0] : null;
     const color = textColor ?? bgColor;
     const useColor = level > 0 && color != null;
-    markdown.push(`${indent}- ${formatPredicate(node, useColor ? colorFormattingFunc(0, color, parentContext) : mdFormattingFunc(0, parentContext))}${useColor ? ` {onclick=highlightVariable(event,'${parentContext.uniqueId}${textColor != null ? `color${textColor}` : `bgcolor${bgColor}`}','${color}')}` : ""}
-`);
-    return markdown;
+    return [`${indent}- ${formatPredicate(node, useColor ? colorFormattingFunc(0, color, parentContext) : mdFormattingFunc(0, parentContext))}${useColor ? ` {onclick=highlightVariable(event,'${parentContext.uniqueId}${textColor != null ? `color${textColor}` : `bgcolor${bgColor}`}','${color}')}` : ""}
+`];
   }
+  let markdown = [];
   if (node.children && Array.isArray(node.children)) {
-    for (let i = node.children.length - 1; i >= 0; i--) {
+    for (let i = 0; i != node.children.length; i++) {
       const child = node.children[i];
       const isConclusion = i === node.children.length - 1;
-      if (isConclusion && isStringContext(node.context))
-        markdown.push(`${indent}- *${node.context.text}*
+      if (isConclusion && isStringContext(node.context)) markdown.push(`${indent}- *${node.context.text}*
 `);
-      markdown = markdown.concat(jsonToMarkdownTree(child, level + (isConclusion ? 0 : 1), mergeWithParent(node.context, parentContext)));
-      if (parentContext != null) {
-        parentContext.depth = 0;
+      if (isConclusion) {
+        markdown.unshift(...jsonToMarkdownTree(child, level + (isConclusion ? 0 : 1), mergeWithParent(node.context, parentContext)));
+      } else {
+        markdown.push(...jsonToMarkdownTree(child, level + (isConclusion ? 0 : 1), mergeWithParent(node.context, { ...parentContext, depth: 0 })));
       }
     }
   }
@@ -7325,8 +7300,7 @@ function jsonToMermaidMindMapEx(node, isConclusion, level = 0) {
     for (let i = node.children.length - 1; i >= 0; i--) {
       const child = node.children[i];
       const isConclusion2 = i === node.children.length - 1;
-      if (isConclusion2 && isStringContext(node.context))
-        markdown.push(`${indent} id${++nextId}["${node.context.text}"]
+      if (isConclusion2 && isStringContext(node.context)) markdown.push(`${indent} id${++nextId}["${node.context.text}"]
 `);
       markdown = markdown.concat(jsonToMermaidMindMapEx(child, isConclusion2, level + (isConclusion2 ? 0 : 1)));
     }
@@ -7389,8 +7363,7 @@ function jsonToTLDrawEx(node, isConclusion, level = 0) {
     for (let i = node.children.length - 1; i >= 0; i--) {
       const child = node.children[i];
       const isConclusion2 = i === node.children.length - 1;
-      if (isConclusion2 && isStringContext(node.context))
-        markdown.push(`${indent} id${++nextId}["${node.context.text}"]
+      if (isConclusion2 && isStringContext(node.context)) markdown.push(`${indent} id${++nextId}["${node.context.text}"]
 `);
       markdown = markdown.concat(jsonToMermaidMindMapEx(child, isConclusion2, level + (isConclusion2 ? 0 : 1)));
     }
@@ -7557,8 +7530,7 @@ var colorFormattingFunc = (defaultExpressionDepth, color, context) => ({
   }
 });
 function mdFormatTable(data) {
-  if (!Array.isArray(data) || data.length === 0)
-    return "";
+  if (!Array.isArray(data) || data.length === 0) return "";
   const header = data[0].map((d) => "");
   const rows = data;
   let markdown = "| " + header.join(" | ") + " |\n";
@@ -7839,10 +7811,8 @@ function isObjectContext(context) {
   return context != null && typeof context === "object";
 }
 function mergeWithParent(context, parentContext) {
-  if (context == null)
-    return parentContext;
-  if (isObjectContext(context) && isObjectContext(parentContext))
-    return { ...context, ...parentContext };
+  if (context == null) return parentContext;
+  if (isObjectContext(context) && isObjectContext(parentContext)) return { ...context, ...parentContext };
   return context;
 }
 function extractAxiomsFromTree(node, deduceMap = /* @__PURE__ */ new Map()) {
@@ -7892,7 +7862,7 @@ function generateUniqueId() {
 function colorifyDeduceTree(originalTree, { maxDepth, axioms, deductions } = { maxDepth: 2, axioms: true, deductions: false }) {
   let counter = 0;
   const tree = originalTree;
-  const colorKeys = Object.keys(colors);
+  const colorKeys = Object.keys(colors2);
   const deduceMap = /* @__PURE__ */ new Map();
   const colorsMap = /* @__PURE__ */ new Map();
   function traverse(node) {
@@ -7910,8 +7880,7 @@ function colorifyDeduceTree(originalTree, { maxDepth, axioms, deductions } = { m
     for (let i = 0; i != node.children.length; i++) {
       const child = node.children[i];
       const isConclusion = i === node.children.length - 1;
-      if (isConclusion)
-        continue;
+      if (isConclusion) continue;
       items = items.concat(traverse(child));
     }
     const premises = items;
@@ -7940,16 +7909,14 @@ function colorifyDeduceTree(originalTree, { maxDepth, axioms, deductions } = { m
     depth: maxDepth ?? tree.context?.depth ?? 2,
     ...axioms ? tree.context?.colors ?? {
       colors: [...colorsMap.entries()].reduce((out, [predicate, d], index) => {
-        if (d.color == null)
-          return out;
+        if (d.color == null) return out;
         out[d.color] = out[d.color] ? out[d.color].concat([predicate]) : [predicate];
         return out;
       }, {})
     } : {},
     ...deductions ? tree.context?.bgColors ?? {
       bgColors: [...colorsMap.entries()].reduce((out, [predicate, d], index) => {
-        if (d.bgColor == null)
-          return out;
+        if (d.bgColor == null) return out;
         out[d.bgColor] = out[d.bgColor] ? out[d.bgColor].concat([predicate]) : [predicate];
         return out;
       }, {})

@@ -78,12 +78,10 @@ function formatAngle(relationship) {
 function isNumber(quantity) {
   return typeof quantity === "number";
 }
-if (typeof BigInt === "undefined")
-  BigInt = function(n) {
-    if (isNaN(n))
-      throw new Error("");
-    return n;
-  };
+if (typeof BigInt === "undefined") BigInt = function(n) {
+  if (isNaN(n)) throw new Error("");
+  return n;
+};
 var C_ZERO = BigInt(0);
 var C_ONE = BigInt(1);
 var C_TWO = BigInt(2);
@@ -498,15 +496,13 @@ Fraction.prototype = {
         return newFraction((this["s"] * this["n"]) ** P["n"], this["d"] ** P["n"]);
       }
     }
-    if (this["s"] < C_ZERO)
-      return null;
+    if (this["s"] < C_ZERO) return null;
     let N = factorize(this["n"]);
     let D = factorize(this["d"]);
     let n = C_ONE;
     let d = C_ONE;
     for (let k in N) {
-      if (k === "1")
-        continue;
+      if (k === "1") continue;
       if (k === "0") {
         n = C_ZERO;
         break;
@@ -514,18 +510,15 @@ Fraction.prototype = {
       N[k] *= P["n"];
       if (N[k] % P["d"] === C_ZERO) {
         N[k] /= P["d"];
-      } else
-        return null;
+      } else return null;
       n *= BigInt(k) ** N[k];
     }
     for (let k in D) {
-      if (k === "1")
-        continue;
+      if (k === "1") continue;
       D[k] *= P["n"];
       if (D[k] % P["d"] === C_ZERO) {
         D[k] /= P["d"];
-      } else
-        return null;
+      } else return null;
       d *= BigInt(k) ** D[k];
     }
     if (P["s"] < C_ZERO) {
@@ -540,8 +533,7 @@ Fraction.prototype = {
    */
   "log": function(a, b) {
     parse(a, b);
-    if (this["s"] <= C_ZERO || P["s"] <= C_ZERO)
-      return null;
+    if (this["s"] <= C_ZERO || P["s"] <= C_ZERO) return null;
     const allPrimes = {};
     const baseFactors = factorize(P["n"]);
     const T1 = factorize(P["d"]);
@@ -554,13 +546,11 @@ Fraction.prototype = {
       numberFactors[prime] = (numberFactors[prime] || C_ZERO) - T2[prime];
     }
     for (const prime in baseFactors) {
-      if (prime === "1")
-        continue;
+      if (prime === "1") continue;
       allPrimes[prime] = true;
     }
     for (const prime in numberFactors) {
-      if (prime === "1")
-        continue;
+      if (prime === "1") continue;
       allPrimes[prime] = true;
     }
     let retN = null;
@@ -1990,7 +1980,7 @@ function evaluate(tokens, expr, values) {
         throw new Error(f + " is not a function");
       }
     } else if (type === IFUNDEF) {
-      nstack.push(function() {
+      nstack.push((function() {
         var n22 = nstack.pop();
         var args2 = [];
         var argCount2 = item.value;
@@ -2011,7 +2001,7 @@ function evaluate(tokens, expr, values) {
         });
         values[n12] = f2;
         return f2;
-      }());
+      })());
     } else if (type === IEXPR) {
       nstack.push(createExpressionEvaluator(item, expr));
     } else if (type === IEXPREVAL) {
@@ -2038,8 +2028,7 @@ function evaluate(tokens, expr, values) {
   return nstack[0] === 0 ? 0 : resolveExpression(nstack[0], values);
 }
 function createExpressionEvaluator(token, expr, values) {
-  if (isExpressionEvaluator(token))
-    return token;
+  if (isExpressionEvaluator(token)) return token;
   return {
     type: IEXPREVAL,
     value: function(scope) {
@@ -2160,8 +2149,7 @@ function expressionToString(tokens, toJS) {
       nstack.push("[" + args.join(", ") + "]");
     } else if (type === IEXPR) {
       nstack.push("(" + expressionToString(item.value, toJS) + ")");
-    } else if (type === IENDSTATEMENT)
-      ;
+    } else if (type === IENDSTATEMENT) ;
     else {
       throw new Error("invalid Expression");
     }
@@ -2777,8 +2765,7 @@ ParserState.prototype.pushExpression = function(instr, exprInstr) {
   }
 };
 ParserState.prototype.parseUntilEndStatement = function(instr, exprInstr) {
-  if (!this.accept(TSEMICOLON))
-    return false;
+  if (!this.accept(TSEMICOLON)) return false;
   if (this.nextToken && this.nextToken.type !== TEOF && !(this.nextToken.type === TPAREN && this.nextToken.value === ")")) {
     exprInstr.push(new Instruction(IENDSTATEMENT));
   }
@@ -3036,15 +3023,12 @@ function cosh(a) {
   return (Math.exp(a) + Math.exp(-a)) / 2;
 }
 function tanh(a) {
-  if (a === Infinity)
-    return 1;
-  if (a === -Infinity)
-    return -1;
+  if (a === Infinity) return 1;
+  if (a === -Infinity) return -1;
   return (Math.exp(a) - Math.exp(-a)) / (Math.exp(a) + Math.exp(-a));
 }
 function asinh(a) {
-  if (a === -Infinity)
-    return a;
+  if (a === -Infinity) return a;
   return Math.log(a + Math.sqrt(a * a + 1));
 }
 function acosh(a) {
@@ -3176,8 +3160,7 @@ function roundTo(value, exp) {
   return +(value[0] + "e" + (value[1] ? +value[1] + exp : exp));
 }
 function setVar(name, value, variables) {
-  if (variables)
-    variables[name] = value;
+  if (variables) variables[name] = value;
   return value;
 }
 function arrayIndex(array, index) {
@@ -3397,6 +3380,28 @@ Parser.prototype.isOperatorEnabled = function(op) {
   var operators = this.options.operators || {};
   return !(optionName in operators) || !!operators[optionName];
 };
+var colors = {
+  darkred: "#e7040f",
+  // red: "#ff4136",
+  // lightred: "#ff725c",
+  orange: "#ff6300",
+  yellow: "#ffd700",
+  // lightyellow: "#fbf1a9",
+  purple: "#5e2ca5",
+  // lightpurple: "#a463f2",
+  darkpink: "#d5008f",
+  hotpink: "#ff41b4",
+  pink: "#ff80cc",
+  // lightpink: "#ffa3d7",
+  darkgreen: "#137752",
+  green: "#19a974",
+  //lightgreen: "#9eebcf",
+  navy: "#001b44",
+  // darkblue: "#1b4b98",
+  blue: "#266bd9",
+  lightblue: "#96ccff",
+  gold: "#ffb700"
+};
 var parser = new Parser({
   operators: {
     add: true,
@@ -3481,7 +3486,7 @@ function uniqueBgColorsKey(key, context) {
 function recurExpr(node, level, requiredLevel = 0, parentContext = {}) {
   const quantity = node.quantity ?? node.ratio ?? {};
   const { context, expression } = quantity;
-  const colors2 = parentContext?.colors ?? {};
+  const colors22 = parentContext?.colors ?? {};
   const bgColors = parentContext?.bgColors ?? {};
   if (expression) {
     let expr = parser.parse(expression);
@@ -3491,7 +3496,7 @@ function recurExpr(node, level, requiredLevel = 0, parentContext = {}) {
       if (res.substitute != null) {
         expr = parser.parse(cleanUpExpression(expr, variable));
         if (level < requiredLevel) {
-          for (let [key, values] of Object.entries(colors2)) {
+          for (let [key, values] of Object.entries(colors22)) {
             if (values.includes(context[variable])) {
               expr = expr.substitute(variable, parser.parse(`color(${key},${variable},${uniqueColorsKey(key, parentContext)})`));
             }
@@ -3517,7 +3522,7 @@ function recurExpr(node, level, requiredLevel = 0, parentContext = {}) {
           if (level >= requiredLevel || Array.isArray(q)) {
             expr = expr.simplify({ [variable]: parentContext?.checkFraction && checkFraction(q) ? getFraction(q) : q });
           } else {
-            for (let [key, values] of Object.entries(colors2)) {
+            for (let [key, values] of Object.entries(colors22)) {
               if (values.includes(context[variable])) {
                 expr = expr.substitute(variable, parser.parse(`color(${key},${variable},${uniqueColorsKey(key, parentContext)})`));
                 if (baseQ != null) {
@@ -3557,8 +3562,7 @@ function checkFraction(str) {
 }
 function parseFraction(str) {
   const match = fractionRegex.exec(str);
-  if (!match)
-    return null;
+  if (!match) return null;
   return [Number(match[1]), Number(match[2])];
 }
 function getFraction(str) {
@@ -3595,10 +3599,8 @@ function solveLinearEquation(lhs, rhs, variable = "x") {
   const a = terms[variable] || 0;
   const b = terms.constant || 0;
   if (a === 0) {
-    if (b === 0)
-      throw "Infinite solutions (identity)";
-    else
-      throw "No solution";
+    if (b === 0) throw "Infinite solutions (identity)";
+    else throw "No solution";
   }
   const x = -b / a;
   return x;
@@ -3626,8 +3628,7 @@ var LinearSolver = /* @__PURE__ */ (() => {
           const top = ops[ops.length - 1];
           if (associativity[token] === "L" && precedence[token] <= precedence[top] || associativity[token] === "R" && precedence[token] < precedence[top]) {
             output.push(ops.pop());
-          } else
-            break;
+          } else break;
         }
         ops.push(token);
       } else if (token === "(") {
@@ -3639,8 +3640,7 @@ var LinearSolver = /* @__PURE__ */ (() => {
         ops.pop();
       }
     });
-    while (ops.length)
-      output.push(ops.pop());
+    while (ops.length) output.push(ops.pop());
     return output;
   }
   function evalRPN(rpn, variable) {
@@ -3841,28 +3841,6 @@ var QuadraticSolver = /* @__PURE__ */ (() => {
     subtractTerms
   };
 })();
-var colors = {
-  darkred: "#e7040f",
-  // red: "#ff4136",
-  // lightred: "#ff725c",
-  orange: "#ff6300",
-  yellow: "#ffd700",
-  // lightyellow: "#fbf1a9",
-  purple: "#5e2ca5",
-  // lightpurple: "#a463f2",
-  darkpink: "#d5008f",
-  hotpink: "#ff41b4",
-  pink: "#ff80cc",
-  // lightpink: "#ffa3d7",
-  darkgreen: "#137752",
-  green: "#19a974",
-  //lightgreen: "#9eebcf",
-  navy: "#001b44",
-  // darkblue: "#1b4b98",
-  blue: "#266bd9",
-  lightblue: "#96ccff",
-  gold: "#ffb700"
-};
 function tokensToTex(tokens, opts = {}) {
   const options = {
     mulSymbol: "\\cdot",
@@ -6203,8 +6181,7 @@ function inferPartToPartRule(a, partToPartRatio, nth) {
   const matchedWhole = matchAgent(partToPartRatio.whole, a);
   let sourcePartIndex = partToPartRatio.parts.findIndex((d) => matchAgent(d, a));
   const targetPartIndex = nth != null ? partToPartRatio.parts.findIndex((d) => d === nth.agent) : matchAgent(partToPartRatio[0], a) ? 0 : partToPartRatio.parts.length - 1;
-  if (sourcePartIndex == -1)
-    sourcePartIndex = 0;
+  if (sourcePartIndex == -1) sourcePartIndex = 0;
   const partsSum = `(${partToPartRatio.ratios.join(" + ")})`;
   return {
     name: partToPartRule.name,
@@ -6309,8 +6286,7 @@ function nthPartFactorByRule(multi, factor, nthPart) {
   const multiplePartByFactor = (arr) => arr.reduce((out, d, i) => {
     if (i === partIndex) {
       out.push(...[...Array(factor)].map((_) => d));
-    } else
-      out.push(d);
+    } else out.push(d);
     return out;
   }, []);
   return {
@@ -6501,29 +6477,19 @@ function inferenceRuleEx(...args) {
   }
   if (["sum-combine", "sum", "product-combine", "product", "gcd", "lcd", "sequence", "tuple", "eval-expr", "eval-formula", "alligation"].includes(last?.kind)) {
     const arr = [a, b].concat(rest.slice(0, -1));
-    if (last.kind === "sequence")
-      return inferToSequenceRule(arr);
-    if (last.kind === "gcd")
-      return inferGcdRule(arr, last);
-    if (last.kind === "lcd")
-      return inferLcdRule(arr, last);
-    if (last.kind === "eval-expr" || last.kind === "eval-formula")
-      return inferEvalToQuantityRule(arr, last);
-    if (last.kind === "tuple")
-      return tupleRule(arr, last);
-    if (["product-combine", "product"].includes(last.kind))
-      return inferProductRule(arr, last);
-    if (["sum-combine", "sum"].includes(last.kind))
-      return inferSumRule(arr, last);
-    if (last.kind === "alligation")
-      return inferAlligationRule(arr, last);
+    if (last.kind === "sequence") return inferToSequenceRule(arr);
+    if (last.kind === "gcd") return inferGcdRule(arr, last);
+    if (last.kind === "lcd") return inferLcdRule(arr, last);
+    if (last.kind === "eval-expr" || last.kind === "eval-formula") return inferEvalToQuantityRule(arr, last);
+    if (last.kind === "tuple") return tupleRule(arr, last);
+    if (["product-combine", "product"].includes(last.kind)) return inferProductRule(arr, last);
+    if (["sum-combine", "sum"].includes(last.kind)) return inferSumRule(arr, last);
+    if (last.kind === "alligation") return inferAlligationRule(arr, last);
     return null;
   } else if (last?.kind === "ratios" && args.length > 3) {
     const arr = [a, b].concat(rest.slice(0, -1));
-    if (arr.every((d) => d.kind === "comp-ratio"))
-      return inferConvertRatioCompareToRatiosRule(arr, last);
-    if (arr.every((d) => d.kind === "cont"))
-      return inferToRatiosRule(arr, last);
+    if (arr.every((d) => d.kind === "comp-ratio")) return inferConvertRatioCompareToRatiosRule(arr, last);
+    if (arr.every((d) => d.kind === "cont")) return inferToRatiosRule(arr, last);
     return null;
   } else if (a.kind === "eval-option" || b.kind === "eval-option") {
     if (a.kind === "eval-option") {
@@ -6534,34 +6500,20 @@ function inferenceRuleEx(...args) {
       return null;
     }
   } else if (a.kind === "cont" && b.kind == "cont") {
-    if (kind === "comp-diff")
-      return inferToCompareDiffRule(a, b, last);
-    if (kind === "scale" || kind === "scale-invert")
-      return inferToScaleRule(a, b, last);
-    if (kind === "slide" || kind === "slide-invert")
-      return infetToSlideRule(a, b, last);
-    if (kind === "diff")
-      return inferToDifferenceRule(a, b, last);
-    if (kind === "quota")
-      return inferToQuotaRule(a, b, last);
-    if (kind === "delta")
-      return inferToDeltaRule(a, b, last);
-    if (kind === "pythagoras")
-      return inferPythagorasRule(a, b, last);
-    if (kind === "triangle-angle")
-      return inferTriangleAngleRule(a, b, last);
-    if (kind === "rate")
-      return inferToRateRule(a, b, last);
-    if (kind === "ratios")
-      return inferToRatiosRule([a, b], last);
-    if (kind === "comp-ratio")
-      return inferToRatioCompareRule(a, b, last);
-    if (kind === "ratio")
-      return inferToPartWholeRatio(a, b, last);
-    if (kind === "linear-equation")
-      return inferSolveEquationRule(a, b, last);
-    if (kind === "quadratic-equation")
-      return inferSolveEquationRule(a, b, last);
+    if (kind === "comp-diff") return inferToCompareDiffRule(a, b, last);
+    if (kind === "scale" || kind === "scale-invert") return inferToScaleRule(a, b, last);
+    if (kind === "slide" || kind === "slide-invert") return infetToSlideRule(a, b, last);
+    if (kind === "diff") return inferToDifferenceRule(a, b, last);
+    if (kind === "quota") return inferToQuotaRule(a, b, last);
+    if (kind === "delta") return inferToDeltaRule(a, b, last);
+    if (kind === "pythagoras") return inferPythagorasRule(a, b, last);
+    if (kind === "triangle-angle") return inferTriangleAngleRule(a, b, last);
+    if (kind === "rate") return inferToRateRule(a, b, last);
+    if (kind === "ratios") return inferToRatiosRule([a, b], last);
+    if (kind === "comp-ratio") return inferToRatioCompareRule(a, b, last);
+    if (kind === "ratio") return inferToPartWholeRatio(a, b, last);
+    if (kind === "linear-equation") return inferSolveEquationRule(a, b, last);
+    if (kind === "quadratic-equation") return inferSolveEquationRule(a, b, last);
     return inferToCompareRule(a, b);
   } else if (a.kind === "delta" && b.kind == "delta") {
     return inferToCompareRule(a, b);
@@ -6853,10 +6805,8 @@ function findPositionInQuadraticSequence(nthTermValue, first, second, secondDiff
   }
   const n1 = (-B + Math.sqrt(delta)) / (2 * A);
   const n2 = (-B - Math.sqrt(delta)) / (2 * A);
-  if (Number.isInteger(n1) && n1 > 0)
-    return n1;
-  if (Number.isInteger(n2) && n2 > 0)
-    return n2;
+  if (Number.isInteger(n1) && n1 > 0) return n1;
+  if (Number.isInteger(n2) && n2 > 0) return n2;
   throw new Error("The given values do not correspond to a valid position in the sequence.");
 }
 function primeFactorization(numbers) {
@@ -6924,9 +6874,11 @@ function computeOtherAngle(a, relationship) {
   switch (relationship) {
     case "complementary":
       return isNumber2(quantity) ? 90 - quantity : wrapToQuantity(`90 - a.quantity`, { a });
+    // Sum must be 90°
     case "supplementary":
     case "sameSide":
       return isNumber2(quantity) ? 180 - quantity : wrapToQuantity(`180 - a.quantity`, { a });
+    // Sum must be 180°      
     case "opposite":
     case "corresponding":
     case "alternate":
@@ -6937,10 +6889,13 @@ function computeOtherAngle(a, relationship) {
     case "equilateral-triangle":
     case "opposite-in-parallelogram":
       return isNumber2(quantity) ? quantity : wrapToQuantity(`a.quantity`, { a });
+    // Equal angles
     case "isosceles-triangle-at-the-apex":
       return isNumber2(quantity) ? 180 - quantity * 2 : wrapToQuantity(`180 - (a.quantity * 2)`, { a });
+    // apex compute
     case "isosceles-triangle-at-the-base":
       return isNumber2(quantity) ? (180 - quantity) / 2 : wrapToQuantity(`(180 - a.quantity) / 2`, { a });
+    // base compute
     default:
       throw "Unknown Angle Relationship";
   }
@@ -7030,16 +6985,14 @@ function complementAgent(a, b) {
   return a.filter((x) => !setB.has(x));
 }
 function intersection(...arrays) {
-  if (arrays.length === 0)
-    return [];
+  if (arrays.length === 0) return [];
   arrays.sort((a, b) => a.length - b.length);
   return arrays[0].filter(
     (item) => arrays.slice(1).every((arr) => arr.includes(item))
   );
 }
 function complementSingleAgent(a, arr) {
-  if (a.length === 1)
-    return a[0];
+  if (a.length === 1) return a[0];
   const complements = complementAgent(a, arr.length > 1 ? intersection(...arr) : arr[0]);
   return singleAgent(complements.join());
 }
@@ -7101,8 +7054,7 @@ function formatNumber(d) {
   return d.toLocaleString("cs-CZ", { maximumFractionDigits: 6, minimumFractionDigits: 0 });
 }
 function formatRatio(d, asPercent) {
-  if (asPercent)
-    return `${formatNumber(d * 100)}`;
+  if (asPercent) return `${formatNumber(d * 100)}`;
   return globalFormatRatioAsLatex ? helpers2.convertToFractionAsLatex(d) : d > -2 && d < 2 ? helpers2.convertToFraction(d) : formatNumber(d);
 }
 function containerQuestion(d) {
@@ -7156,12 +7108,10 @@ function replaceSqrt(str) {
 }
 
 // node_modules/fraction.js/dist/fraction.mjs
-if (typeof BigInt === "undefined")
-  BigInt = function(n) {
-    if (isNaN(n))
-      throw new Error("");
-    return n;
-  };
+if (typeof BigInt === "undefined") BigInt = function(n) {
+  if (isNaN(n)) throw new Error("");
+  return n;
+};
 var C_ZERO2 = BigInt(0);
 var C_ONE2 = BigInt(1);
 var C_TWO2 = BigInt(2);
@@ -7576,15 +7526,13 @@ Fraction2.prototype = {
         return newFraction2((this["s"] * this["n"]) ** P2["n"], this["d"] ** P2["n"]);
       }
     }
-    if (this["s"] < C_ZERO2)
-      return null;
+    if (this["s"] < C_ZERO2) return null;
     let N = factorize2(this["n"]);
     let D = factorize2(this["d"]);
     let n = C_ONE2;
     let d = C_ONE2;
     for (let k in N) {
-      if (k === "1")
-        continue;
+      if (k === "1") continue;
       if (k === "0") {
         n = C_ZERO2;
         break;
@@ -7592,18 +7540,15 @@ Fraction2.prototype = {
       N[k] *= P2["n"];
       if (N[k] % P2["d"] === C_ZERO2) {
         N[k] /= P2["d"];
-      } else
-        return null;
+      } else return null;
       n *= BigInt(k) ** N[k];
     }
     for (let k in D) {
-      if (k === "1")
-        continue;
+      if (k === "1") continue;
       D[k] *= P2["n"];
       if (D[k] % P2["d"] === C_ZERO2) {
         D[k] /= P2["d"];
-      } else
-        return null;
+      } else return null;
       d *= BigInt(k) ** D[k];
     }
     if (P2["s"] < C_ZERO2) {
@@ -7618,8 +7563,7 @@ Fraction2.prototype = {
    */
   "log": function(a, b) {
     parse2(a, b);
-    if (this["s"] <= C_ZERO2 || P2["s"] <= C_ZERO2)
-      return null;
+    if (this["s"] <= C_ZERO2 || P2["s"] <= C_ZERO2) return null;
     const allPrimes = {};
     const baseFactors = factorize2(P2["n"]);
     const T1 = factorize2(P2["d"]);
@@ -7632,13 +7576,11 @@ Fraction2.prototype = {
       numberFactors[prime] = (numberFactors[prime] || C_ZERO2) - T2[prime];
     }
     for (const prime in baseFactors) {
-      if (prime === "1")
-        continue;
+      if (prime === "1") continue;
       allPrimes[prime] = true;
     }
     for (const prime in numberFactors) {
-      if (prime === "1")
-        continue;
+      if (prime === "1") continue;
       allPrimes[prime] = true;
     }
     let retN = null;
@@ -9084,7 +9026,7 @@ function evaluate3(tokens, expr, values) {
         throw new Error(f + " is not a function");
       }
     } else if (type === IFUNDEF2) {
-      nstack.push(function() {
+      nstack.push((function() {
         var n22 = nstack.pop();
         var args2 = [];
         var argCount2 = item.value;
@@ -9105,7 +9047,7 @@ function evaluate3(tokens, expr, values) {
         });
         values[n12] = f2;
         return f2;
-      }());
+      })());
     } else if (type === IEXPR2) {
       nstack.push(createExpressionEvaluator2(item, expr));
     } else if (type === IEXPREVAL2) {
@@ -9132,8 +9074,7 @@ function evaluate3(tokens, expr, values) {
   return nstack[0] === 0 ? 0 : resolveExpression2(nstack[0], values);
 }
 function createExpressionEvaluator2(token, expr, values) {
-  if (isExpressionEvaluator2(token))
-    return token;
+  if (isExpressionEvaluator2(token)) return token;
   return {
     type: IEXPREVAL2,
     value: function(scope) {
@@ -9254,8 +9195,7 @@ function expressionToString2(tokens, toJS) {
       nstack.push("[" + args.join(", ") + "]");
     } else if (type === IEXPR2) {
       nstack.push("(" + expressionToString2(item.value, toJS) + ")");
-    } else if (type === IENDSTATEMENT2)
-      ;
+    } else if (type === IENDSTATEMENT2) ;
     else {
       throw new Error("invalid Expression");
     }
@@ -9871,8 +9811,7 @@ ParserState2.prototype.pushExpression = function(instr, exprInstr) {
   }
 };
 ParserState2.prototype.parseUntilEndStatement = function(instr, exprInstr) {
-  if (!this.accept(TSEMICOLON2))
-    return false;
+  if (!this.accept(TSEMICOLON2)) return false;
   if (this.nextToken && this.nextToken.type !== TEOF2 && !(this.nextToken.type === TPAREN2 && this.nextToken.value === ")")) {
     exprInstr.push(new Instruction2(IENDSTATEMENT2));
   }
@@ -10130,15 +10069,12 @@ function cosh2(a) {
   return (Math.exp(a) + Math.exp(-a)) / 2;
 }
 function tanh2(a) {
-  if (a === Infinity)
-    return 1;
-  if (a === -Infinity)
-    return -1;
+  if (a === Infinity) return 1;
+  if (a === -Infinity) return -1;
   return (Math.exp(a) - Math.exp(-a)) / (Math.exp(a) + Math.exp(-a));
 }
 function asinh2(a) {
-  if (a === -Infinity)
-    return a;
+  if (a === -Infinity) return a;
   return Math.log(a + Math.sqrt(a * a + 1));
 }
 function acosh2(a) {
@@ -10270,8 +10206,7 @@ function roundTo2(value, exp) {
   return +(value[0] + "e" + (value[1] ? +value[1] + exp : exp));
 }
 function setVar2(name, value, variables) {
-  if (variables)
-    variables[name] = value;
+  if (variables) variables[name] = value;
   return value;
 }
 function arrayIndex2(array, index) {
@@ -10645,8 +10580,7 @@ function checkFraction2(str) {
 }
 function parseFraction2(str) {
   const match = fractionRegex2.exec(str);
-  if (!match)
-    return null;
+  if (!match) return null;
   return [Number(match[1]), Number(match[2])];
 }
 function getFraction2(str) {
@@ -10683,10 +10617,8 @@ function solveLinearEquation2(lhs, rhs, variable = "x") {
   const a = terms[variable] || 0;
   const b = terms.constant || 0;
   if (a === 0) {
-    if (b === 0)
-      throw "Infinite solutions (identity)";
-    else
-      throw "No solution";
+    if (b === 0) throw "Infinite solutions (identity)";
+    else throw "No solution";
   }
   const x = -b / a;
   return x;
@@ -10714,8 +10646,7 @@ var LinearSolver2 = /* @__PURE__ */ (() => {
           const top = ops[ops.length - 1];
           if (associativity[token] === "L" && precedence[token] <= precedence[top] || associativity[token] === "R" && precedence[token] < precedence[top]) {
             output.push(ops.pop());
-          } else
-            break;
+          } else break;
         }
         ops.push(token);
       } else if (token === "(") {
@@ -10727,8 +10658,7 @@ var LinearSolver2 = /* @__PURE__ */ (() => {
         ops.pop();
       }
     });
-    while (ops.length)
-      output.push(ops.pop());
+    while (ops.length) output.push(ops.pop());
     return output;
   }
   function evalRPN(rpn, variable) {
@@ -11100,11 +11030,8 @@ var inferenceRuleWithQuestion2 = inferenceRuleWithQuestion;
 // node_modules/d3-hierarchy/src/hierarchy/count.js
 function count(node) {
   var sum = 0, children = node.children, i = children && children.length;
-  if (!i)
-    sum = 1;
-  else
-    while (--i >= 0)
-      sum += children[i].value;
+  if (!i) sum = 1;
+  else while (--i >= 0) sum += children[i].value;
   node.value = sum;
 }
 function count_default() {
@@ -11165,8 +11092,7 @@ function find_default(callback, that) {
 function sum_default(value) {
   return this.eachAfter(function(node) {
     var sum = +value(node.data) || 0, children = node.children, i = children && children.length;
-    while (--i >= 0)
-      sum += children[i].value;
+    while (--i >= 0) sum += children[i].value;
     node.value = sum;
   });
 }
@@ -11195,8 +11121,7 @@ function path_default(end) {
   return nodes;
 }
 function leastCommonAncestor(a, b) {
-  if (a === b)
-    return a;
+  if (a === b) return a;
   var aNodes = a.ancestors(), bNodes = b.ancestors(), c = null;
   a = aNodes.pop();
   b = bNodes.pop();
@@ -11264,8 +11189,7 @@ function* iterator_default() {
 function hierarchy(data, children) {
   if (data instanceof Map) {
     data = [void 0, data];
-    if (children === void 0)
-      children = mapChildren;
+    if (children === void 0) children = mapChildren;
   } else if (children === void 0) {
     children = objectChildren;
   }
@@ -11292,8 +11216,7 @@ function mapChildren(d) {
   return Array.isArray(d) ? d[1] : null;
 }
 function copyData(node) {
-  if (node.data.value !== void 0)
-    node.value = node.data.value;
+  if (node.data.value !== void 0) node.value = node.data.value;
   node.data = node.data.data;
 }
 function computeHeight(node) {
@@ -11327,43 +11250,51 @@ Node.prototype = hierarchy.prototype = {
 
 // node_modules/d3-flextree/package.json
 var package_default = {
-  _from: "d3-flextree",
-  _id: "d3-flextree@2.1.2",
-  _inBundle: false,
-  _integrity: "sha512-gJiHrx5uTTHq44bjyIb3xpbmmdZcWLYPKeO9EPVOq8EylMFOiH2+9sWqKAiQ4DcFuOZTAxPOQyv0Rnmji/g15A==",
-  _location: "/d3-flextree",
-  _phantomChildren: {},
-  _requested: {
-    type: "tag",
-    registry: true,
-    raw: "d3-flextree",
-    name: "d3-flextree",
-    escapedName: "d3-flextree",
-    rawSpec: "",
-    saveSpec: null,
-    fetchSpec: "latest"
-  },
-  _requiredBy: [
-    "#USER",
-    "/"
-  ],
-  _resolved: "https://registry.npmjs.org/d3-flextree/-/d3-flextree-2.1.2.tgz",
-  _shasum: "1f0419f4e6c972e096dd884627a87b6b38e7ba73",
-  _spec: "d3-flextree",
-  _where: "/home/rsamec/sources/rsamec/cermat-quiz",
+  name: "d3-flextree",
+  version: "2.1.2",
+  main: "build/d3-flextree.js",
+  module: "index",
+  "jsnext:main": "index",
   author: {
     name: "Chris Maloney",
     url: "http://chrismaloney.org"
   },
-  bugs: {
-    url: "https://github.com/klortho/d3-flextree/issues"
+  description: "Flexible tree layout algorithm that allows for variable node sizes.",
+  keywords: [
+    "d3",
+    "d3-module",
+    "layout",
+    "tree",
+    "hierarchy",
+    "d3-hierarchy",
+    "plugin",
+    "d3-plugin",
+    "infovis",
+    "visualization",
+    "2d"
+  ],
+  homepage: "https://github.com/klortho/d3-flextree",
+  license: "WTFPL",
+  repository: {
+    type: "git",
+    url: "https://github.com/klortho/d3-flextree.git"
   },
-  bundleDependencies: false,
+  scripts: {
+    clean: "rm -rf build demo test",
+    "build:demo": "rollup -c --environment BUILD:demo",
+    "build:dev": "rollup -c --environment BUILD:dev",
+    "build:prod": "rollup -c --environment BUILD:prod",
+    "build:test": "rollup -c --environment BUILD:test",
+    build: "rollup -c",
+    lint: "eslint index.js src",
+    "test:main": "node test/bundle.js",
+    "test:browser": "node test/browser-tests.js",
+    test: "npm-run-all test:*",
+    prepare: "npm-run-all clean build lint test"
+  },
   dependencies: {
     "d3-hierarchy": "^1.1.5"
   },
-  deprecated: false,
-  description: "Flexible tree layout algorithm that allows for variable node sizes.",
   devDependencies: {
     "babel-plugin-external-helpers": "^6.22.0",
     "babel-preset-es2015-rollup": "^3.0.0",
@@ -11380,44 +11311,7 @@ var package_default = {
     "rollup-plugin-node-resolve": "^3.0.2",
     "rollup-plugin-uglify": "^3.0.0",
     "uglify-es": "^3.3.9"
-  },
-  homepage: "https://github.com/klortho/d3-flextree",
-  "jsnext:main": "index",
-  keywords: [
-    "d3",
-    "d3-module",
-    "layout",
-    "tree",
-    "hierarchy",
-    "d3-hierarchy",
-    "plugin",
-    "d3-plugin",
-    "infovis",
-    "visualization",
-    "2d"
-  ],
-  license: "WTFPL",
-  main: "build/d3-flextree.js",
-  module: "index",
-  name: "d3-flextree",
-  repository: {
-    type: "git",
-    url: "git+https://github.com/klortho/d3-flextree.git"
-  },
-  scripts: {
-    build: "rollup -c",
-    "build:demo": "rollup -c --environment BUILD:demo",
-    "build:dev": "rollup -c --environment BUILD:dev",
-    "build:prod": "rollup -c --environment BUILD:prod",
-    "build:test": "rollup -c --environment BUILD:test",
-    clean: "rm -rf build demo test",
-    lint: "eslint index.js src",
-    prepare: "npm-run-all clean build lint test",
-    test: "npm-run-all test:*",
-    "test:browser": "node test/browser-tests.js",
-    "test:main": "node test/bundle.js"
-  },
-  version: "2.1.2"
+  }
 };
 
 // node_modules/d3-flextree/src/flextree.js
@@ -11628,8 +11522,7 @@ var layoutChildren = (w, y = 0) => {
     const [i, lastLows] = acc;
     layoutChildren(kid, w.y + w.ySize);
     const lowY = (i === 0 ? kid.lExt : kid.rExt).bottom;
-    if (i !== 0)
-      separate(w, i, lastLows);
+    if (i !== 0) separate(w, i, lastLows);
     const lows = updateLows(lowY, i, lastLows);
     return [i + 1, lows];
   }, [0, null]);
@@ -11667,8 +11560,7 @@ var separate = (w, i, lows) => {
   let lSumMods = curSubtree.relX;
   let isFirst = true;
   while (rContour && lContour) {
-    if (rContour.bottom > lows.lowY)
-      lows = lows.next;
+    if (rContour.bottom > lows.lowY) lows = lows.next;
     const dist = rSumMods + rContour.prelim - (lSumMods + lContour.prelim) + rContour.xSize / 2 + lContour.xSize / 2 + rContour.spacing(lContour);
     if (dist > 0 || dist < 0 && isFirst) {
       lSumMods += dist;
@@ -11680,19 +11572,15 @@ var separate = (w, i, lows) => {
     const leftBottom = lContour.bottom;
     if (rightBottom <= leftBottom) {
       rContour = nextRContour(rContour);
-      if (rContour)
-        rSumMods += rContour.relX;
+      if (rContour) rSumMods += rContour.relX;
     }
     if (rightBottom >= leftBottom) {
       lContour = nextLContour(lContour);
-      if (lContour)
-        lSumMods += lContour.relX;
+      if (lContour) lSumMods += lContour.relX;
     }
   }
-  if (!rContour && lContour)
-    setLThr(w, i, lContour, lSumMods);
-  else if (rContour && !lContour)
-    setRThr(w, i, rContour, rSumMods);
+  if (!rContour && lContour) setLThr(w, i, lContour, lSumMods);
+  else if (rContour && !lContour) setRThr(w, i, rContour, rSumMods);
 };
 var moveSubtree = (subtree, distance) => {
   subtree.relX += distance;
