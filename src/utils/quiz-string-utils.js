@@ -101,6 +101,15 @@ export function formatVersionByCode(code) {
   return formatVersion({ order, period });
 }
 
+export function groupBySchoolYear(dates) {
+  return Object.groupBy(dates, date => {
+    const [year, month] = date.split("-").map(Number);
+    const startYear = month >= 9 ? year : year - 1;
+
+    return `${startYear}/${startYear + 1}`;
+  });
+}
+
 export function formatVersion({ order, period } = {}) {
 
   let version = order;
