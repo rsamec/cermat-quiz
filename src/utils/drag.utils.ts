@@ -84,12 +84,6 @@ export function mapDeduceTree(node: any, nodeMap = new Map<string,Predicate>(), 
 }
 
 
-const VARY_PATH = Symbol("VaryPath");
-export function param(...segments) {
-  return { [VARY_PATH]: segments };
-}
-
-
 export function deduceEx(node: Tile | Row, context: {deductions:TreeNode[]} = {deductions:[]}): TreeNode | Predicate {
     if (node.type === "tile") {
         return node.predicate;
@@ -102,7 +96,7 @@ export function deduceEx(node: Tile | Row, context: {deductions:TreeNode[]} = {d
         context.deductions.push(treeNode);
     }
     catch (e) {
-        console.warn(e, context);
+        // console.warn(e, context);
         // console.log(context.deductions.map(d => inference(d)))
         return null;
     }
@@ -117,7 +111,7 @@ export function inference(node: TreeNode): Predicate {
     const predicates = node.children.map(inference);    
     let predicate: Predicate | null
     try {
-        predicate = inferenceRule(...predicates)
+        predicate = node.children.slice(-1)[0]
     }
     catch (e) {
         console.warn(e);
@@ -139,7 +133,7 @@ export function infer(node: Tile | Row): Tile {
         predicate = inferenceRule(...predicates)
     }
     catch (e) {
-        console.warn(e);
+        // console.warn(e);
         predicate = null;
     }
 

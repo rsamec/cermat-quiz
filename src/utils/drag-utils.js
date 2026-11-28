@@ -2291,6 +2291,9 @@ function isQuestion(value) {
 }
 var globalFormatRatioAsLatex = true;
 function inferenceRule(...args) {
+  if (args.length < 2) {
+    return null;
+  }
   globalFormatRatioAsLatex = true;
   const value = inferenceRuleEx(...args);
   return isQuestion(value) ? value.result : value;
@@ -5230,6 +5233,9 @@ function isQuestion2(value) {
 }
 var globalFormatRatioAsLatex2 = true;
 function inferenceRule2(...args) {
+  if (args.length < 2) {
+    return null;
+  }
   globalFormatRatioAsLatex2 = true;
   const value = inferenceRuleEx2(...args);
   return isQuestion2(value) ? value.result : value;
@@ -8059,9 +8065,9 @@ Expression.prototype.variables = function(options) {
     return !(name in functions);
   });
 };
-Expression.prototype.toJSFunction = function(param2, variables) {
+Expression.prototype.toJSFunction = function(param, variables) {
   var expr = this;
-  var f = new Function(param2, "with(this.functions) with (this.ternaryOps) with (this.binaryOps) with (this.unaryOps) { return " + expressionToString(this.simplify(variables).tokens, true) + "; }");
+  var f = new Function(param, "with(this.functions) with (this.ternaryOps) with (this.binaryOps) with (this.unaryOps) { return " + expressionToString(this.simplify(variables).tokens, true) + "; }");
   return function() {
     return f.apply(expr, arguments);
   };
@@ -9971,10 +9977,6 @@ function mapDeduceTree(node, nodeMap = /* @__PURE__ */ new Map(), colorMap = /* 
   nodeMap.set(result.id, conclusion);
   return result;
 }
-var VARY_PATH = /* @__PURE__ */ Symbol("VaryPath");
-function param(...segments) {
-  return { [VARY_PATH]: segments };
-}
 function deduceEx(node, context = { deductions: [] }) {
   if (node.type === "tile") {
     return node.predicate;
@@ -9985,7 +9987,6 @@ function deduceEx(node, context = { deductions: [] }) {
     treeNode = deduce(...nodes);
     context.deductions.push(treeNode);
   } catch (e) {
-    console.warn(e, context);
     return null;
   }
   return treeNode;
@@ -9997,7 +9998,7 @@ function inference(node) {
   const predicates = node.children.map(inference);
   let predicate;
   try {
-    predicate = inferenceRule(...predicates);
+    predicate = node.children.slice(-1)[0];
   } catch (e) {
     console.warn(e);
     predicate = null;
@@ -10014,7 +10015,6 @@ function infer(node) {
   try {
     predicate = inferenceRule(...predicates);
   } catch (e) {
-    console.warn(e);
     predicate = null;
   }
   const result = {
@@ -10047,8 +10047,7 @@ export {
   infer,
   inference,
   isLastPredicate,
-  mapDeduceTree,
-  param
+  mapDeduceTree
 };
 /*!
  Based on ndef.parser, by Raphael Graf(r@undefined.ch)

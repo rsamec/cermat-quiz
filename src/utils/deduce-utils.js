@@ -2297,6 +2297,9 @@ function isQuestion(value) {
 }
 var globalFormatRatioAsLatex = true;
 function inferenceRule(...args) {
+  if (args.length < 2) {
+    return null;
+  }
   globalFormatRatioAsLatex = true;
   const value = inferenceRuleEx(...args);
   return isQuestion(value) ? value.result : value;
@@ -7926,12 +7929,34 @@ function colorifyDeduceTree(originalTree, { maxDepth, axioms, deductions } = { m
   };
   return { deductionTree: result, colorsMap };
 }
+function convertToSimplifiedColorifySupportedTree(dTree) {
+  const { rules, useBase } = computeTreeMetrics(dTree, 0);
+  if (useBase) return;
+  const ruleNames = rules.map((d) => d.name);
+  const hasAnyUnSupportedRules = [
+    "convertRatioCompareToRatiosRule",
+    "convertToPartToPartRatios",
+    "nthTermExpressionRule",
+    "nthTermRule",
+    "solveEquationRule",
+    "gcdRule",
+    "lcdRule",
+    "convertRatioCompareToTwoPartRatioRule",
+    "convertRatioCompareToRatioRule",
+    "commonSense",
+    "alligationRule",
+    "partEqualRule"
+  ].some((d) => ruleNames.includes(d));
+  if (hasAnyUnSupportedRules) return;
+  return dTree.children.some((d) => d.kind == "eval-option") ? dTree.children.find((d) => d.kind != "eval-option") : dTree;
+}
 export {
   anglesNames,
   axiomInput,
   colorifyDeduceTree,
   computeTreeMetrics,
   concatString,
+  convertToSimplifiedColorifySupportedTree,
   createLazyMap,
   deduce,
   deduceAs,

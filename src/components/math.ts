@@ -3551,6 +3551,9 @@ function isQuestion(value: Question<TruePredicate> | TruePredicate): value is Qu
 }
 let globalFormatRatioAsLatex = true;
 export function inferenceRule(...args: Predicate[]): TruePredicate {
+  if (args.length < 2){
+    return null;
+  }
   globalFormatRatioAsLatex = true;
   const value = inferenceRuleEx(...args);
   return isQuestion(value) ? value.result : value;

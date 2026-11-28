@@ -1147,3 +1147,14 @@ export function colorifyDeduceTree(originalTree, { maxDepth, axioms, deductions 
   }
   return { deductionTree: result, colorsMap }
 }
+export function convertToSimplifiedColorifySupportedTree(dTree: TreeNode) {  
+  const {rules, useBase} = computeTreeMetrics(dTree, 0);
+  if (useBase) return;
+
+  const ruleNames = rules.map(d => d.name);
+  const hasAnyUnSupportedRules = (['convertRatioCompareToRatiosRule','convertToPartToPartRatios', 'nthTermExpressionRule', 'nthTermRule','solveEquationRule','gcdRule', 'lcdRule',
+   'convertRatioCompareToTwoPartRatioRule', 'convertRatioCompareToRatioRule','commonSense', 'alligationRule', 'partEqualRule'].some(d => ruleNames.includes(d)))   
+  if (hasAnyUnSupportedRules) return;
+  
+  return dTree.children.some(d => d.kind == "eval-option") ? dTree.children.find(d => d.kind != "eval-option"): dTree;        
+}

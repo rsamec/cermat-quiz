@@ -2607,6 +2607,9 @@ function isQuestion(value) {
 }
 var globalFormatRatioAsLatex = true;
 function inferenceRule(...args) {
+  if (args.length < 2) {
+    return null;
+  }
   globalFormatRatioAsLatex = true;
   const value = inferenceRuleEx(...args);
   return isQuestion(value) ? value.result : value;

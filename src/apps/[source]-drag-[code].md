@@ -17,12 +17,12 @@ import * as dragology from "npm:dragology@0.2.0";
 import * as immer from "npm:immer@11.2.9";
 import * as ReactDOM from "npm:react-dom";
 import htm from "npm:htm";
-import { amb, produceAmb } from "../utils/amb.js";
+import { amb, produceAmb, fail } from "../utils/amb.js";
 import { ChangeEvent, useEffect, useRef, useState } from "npm:react";
-import { getAtPath, mapDeduceTree, infer, deduceEx, param, computeTreeDepth } from "../utils/drag.utils.js";
-import { jsonToMarkdownTree } from '../utils/deduce-utils.js';
+import { getAtPath, mapDeduceTree, infer, deduceEx, computeTreeDepth, inference } from "../utils/drag.utils.js";
+import { jsonToMarkdownTree, convertToSimplifiedColorifySupportedTree, colorifyDeduceTree, computeTreeMetrics, formatPredicate   } from '../utils/deduce-utils.js';
 
-
+const param = dragology.param;
 const jsx2 = htm.bind(React.createElement);
 function translate(...args) {
   const { x, y } = dragology.Vec2(...args);
@@ -39,6 +39,45 @@ const rawContent = normalizeImageUrlsToAbsoluteUrls(rawContentData, [`../${obser
 const code = observable.params.code;
 const quiz = parseQuiz(rawContent);
 const ids = quiz.questions.map(d => d.id);
+
+function highlightVariable(event,variable, color) {
+  event.stopPropagation();
+  const target = event.target.closest('li');
+ 
+  // Remove previous highlights
+  document
+    .querySelectorAll(".eq-highlight")
+    .forEach(el => {
+      el.classList.remove("eq-highlight");
+    });
+
+  if (target){
+    target.classList.add('eq-highlight')
+  }
+  document
+    .querySelectorAll(".eq-highlight-colorbox")
+    .forEach(el => {
+      el.classList.remove("eq-highlight-colorbox" ,"md-colorify");
+    });
+
+  // Highlight matching variables
+  document
+    .querySelectorAll(
+      `[data-var="${CSS.escape(variable)}"]`
+    )
+    .forEach(el => {
+      el.classList.add("eq-highlight",color);
+
+      // Find the first .colorbox inside this variable
+      const colorbox = el.querySelector(".fcolorbox");
+
+      if (colorbox) {
+        colorbox.classList.add("eq-highlight-colorbox","md-colorify", color);        
+      }
+    });
+}
+window.highlightVariable = highlightVariable;
+
 
 ```
 
@@ -62,17 +101,26 @@ function Workplace(props){
       y: 10
     }]
   };
-  const coloredAxioms = [...colorMap.entries()]
+
   const [state, setState] = useState(rows);
 
-  const finalTree = state.rows.length === 1 ? deduceEx(state.rows[0]): null;
-
+  const preFinalTree = state.rows.length === 1 ? deduceEx(state.rows[0]): null;
+  
   const rowHeight = TILE_SIZE + (ROW_PADDING * 2) * treeDepth;
   const colorContext = [...colorMap.entries()].reduce((out, [key,value]) => {
     out[value] = (out[value] ?? []).concat(key)
     return out;
   }, {})
-
+  const {depth} = computeTreeMetrics(preFinalTree);
+  const hackedDTree = convertToSimplifiedColorifySupportedTree(preFinalTree);  
+  const finalTree = hackedDTree != null ? colorifyDeduceTree(hackedDTree,{maxDepth: depth, axioms: true, deductions: true}).deductionTree : preFinalTree;
+  if (finalTree.context?.colors != null){
+    finalTree.context.colors = colorContext;
+  }
+  if (finalTree.context?.bgColors != null){
+    finalTree.context.bgColors = null;
+  }
+  // console.log(colorContext, finalTree.context);
 
   return (<div>
     <dragology.DraggableRenderer
@@ -84,7 +132,10 @@ function Workplace(props){
       width={width}
       height={rowHeight} />
       {finalTree !=null 
-        ? <div dangerouslySetInnerHTML={{ __html: mdPlus.renderToString(jsonToMarkdownTree(finalTree, 0, {bgColors: colorContext}).join("")) }} /> 
+        ? <div>            
+            <div dangerouslySetInnerHTML={{ __html: mdPlus.renderToString(formatPredicate(inference(preFinalTree))) }} /> 
+            <div dangerouslySetInnerHTML={{ __html: mdPlus.renderToString(jsonToMarkdownTree(finalTree, 0, {bgColors: colorContext}).join("")) }} /> 
+          </div>
         : <div>ERROR</div>
       }
     </div>)
@@ -114,9 +165,13 @@ function draggable({ state, d, draggedId }){
         }
         const insertIdx = amb(_.range(row.items.length + 1))
         row.items.splice(insertIdx, 0, item);
+
+        const result = infer(draft.rows[0])
+        if (result.predicate == null) fail();
+
       });
 
-      // Create backdrop state for floating mode
+      //Create backdrop state for floating mode
       // const stateAsTopRow = immer.produce(stateWithout, (draft) => {
       //   if (item.type === "tile") {
       //     const newRowId = "row-" + Math.random().toString(36).slice(2);
