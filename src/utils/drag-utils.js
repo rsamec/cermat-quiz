@@ -2291,7 +2291,7 @@ function isQuestion(value) {
 }
 var globalFormatRatioAsLatex = true;
 function inferenceRule(...args) {
-  if (args.length < 2) {
+  if (args.length < 1) {
     return null;
   }
   globalFormatRatioAsLatex = true;
@@ -5233,7 +5233,7 @@ function isQuestion2(value) {
 }
 var globalFormatRatioAsLatex2 = true;
 function inferenceRule2(...args) {
-  if (args.length < 2) {
+  if (args.length < 1) {
     return null;
   }
   globalFormatRatioAsLatex2 = true;
