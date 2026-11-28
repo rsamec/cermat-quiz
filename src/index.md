@@ -13,7 +13,7 @@ style: /assets/css/main.css
 
 ```js
 import { quizes } from './utils/quiz-utils.js';
-import { formatShortCode,formatShortCodeAlt, formatSubject, formatPeriod, parseCode, baseMediaPublic, formatNumber } from './utils/quiz-string-utils.js';
+import { formatShortCode,formatShortCodeAlt, formatSubject, formatPeriod, parseCode, baseMediaPublic, formatNumber,groupBySchoolYear } from './utils/quiz-string-utils.js';
 
 const mathMetricsData = await FileAttachment("./cermat/math-metrics.json").json();
 const mathMetricsFlatData = mathMetricsData.flatMap(d => {
@@ -62,8 +62,14 @@ const parsedCermatFolders = Object.entries(Object.groupBy(cermatFolders.map(d =>
 });
 
 const ctEduFolders = await FileAttachment("./ctedu/folders.json").json();
-const parsedCtEduFolders = Object.entries(Object.groupBy(ctEduFolders.map(d => ({code: d, year: d.substring(0,4)})), d => d.year)).map(([year, codes]) => {
-  return [year, {total: codes.length, tasks: metricsCtEduCount.questions.count, periods: []}]
+const parsedCtEduFolders = Object.entries(groupBySchoolYear(ctEduFolders)).map(([year, codes]) => {
+  const tasks = metricsCtEduData.reduce((out,d) => {
+    if (codes.includes(d.key)){
+      out += d.questions?.count ?? 0
+    }
+    return out;
+  },0)
+  return [year, {total: codes.length, tasks, periods: []}]
 });
 
 

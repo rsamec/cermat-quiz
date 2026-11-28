@@ -19,27 +19,19 @@ parser.add_argument("--code", type=str)
 args = parser.parse_args()
 code = args.code
 
-data_path = os.path.join(os.getcwd(),"src", "notebook-lm","data", f"temp-artifacts-{code}.json")
-
-with open(data_path, "r") as f:
-    data = json.load(f)
-artifacts_source: Dict[str, int] = {
-    item["artifacts_id"]: item["id"]
-    for item in data
-}
 
 async def run_task(code:str):
     notebook_id = await getNotebookId(code)
-    artifact_source = await downloadArtifacts(notebook_id,code,artifacts_source)
+    artifact_source = await downloadArtifacts(notebook_id,code)
     return artifact_source
 
 download_artifacts = asyncio.run(run_task(code))
 
 grouped = defaultdict(list)
 for source, artifact in download_artifacts:
-    key = source
+    key = int(source.title.split(".", 1)[0])
     # print(f"{key}, {artifact}")
-    grouped[key].append({"title":artifact.title, "kind": artifact.artifact_type})
+    grouped[key].append({"title":artifact.title, "kind": artifact.kind})
 
 grouped_json = {k: v for k, v in grouped.items()}    
 # print(f"{output}")

@@ -88,25 +88,29 @@ async def generateArfifacts(id:str, result :dict[str,int],  opt: dict[str, bool]
             
             # infografics
             if opt["infographic"] and not any(d.kind == "infographic" for d in artifacts):
-                status = await client.artifacts.generate_infographic(id, [src.id], "cs", None, InfographicOrientation.PORTRAIT, InfographicDetail.STANDARD, later=not(waitForComplation))
+                status = await client.artifacts.generate_infographic(id, [src.id], "cs", None, InfographicOrientation.PORTRAIT, InfographicDetail.STANDARD, later=False)
                 if waitForComplation:
                     await client.artifacts.wait_for_completion(id, status.task_id, initial_interval, max_interval, timeout)
                 else:
                     await asyncio.sleep(between_generation_delay)  # second(s) delay
                 result[status.task_id] = src.title
-                print(f"{src.title}, {status.task_id}")
+                # print(f"{src.title}, {status.task_id}")
         
         return result
 
-async def downloadArtifacts(id:str, dir_name:str, artifact_source :dict[str,int]) -> List[Any]:    
+async def downloadArtifacts(id:str, dir_name:str) -> List[Any]:    
     async with await NotebookLMClient.from_storage() as client:    
         save_location_root_dir = "artifacts"
         dowloaded_artifacts:List[Tuple[Any,Any]] = []
         
         # List and manage audios
         artifacts = await client.artifacts.list_audio(id)
+        
         for artifact in artifacts:
-            source = artifact_source.get(artifact.id)
+            source = None
+            if len(artifact.source_ids) == 1:
+                source = await client.sources.get(id, artifact.source_ids[0])
+
             if source is not None:
                 # audios         
                 saveLocation = f"{save_location_root_dir}/{dir_name}/{artifact.title}"
@@ -117,8 +121,11 @@ async def downloadArtifacts(id:str, dir_name:str, artifact_source :dict[str,int]
 
         # List and manage infographics
         artifacts = await client.artifacts.list_infographics(id)
-        for artifact in artifacts:
-            source = artifact_source.get(artifact.id)
+        for artifact in artifacts:      
+            source = None
+            if len(artifact.source_ids) == 1:
+                source = await client.sources.get(id, artifact.source_ids[0])
+
             if source is not None:
                 # infografics         
                 saveLocation = f"{save_location_root_dir}/{dir_name}/{artifact.title}"
@@ -135,7 +142,6 @@ async def downloadArtifacts(id:str, dir_name:str, artifact_source :dict[str,int]
                 continue
 
         return dowloaded_artifacts
-
 
 def get_artifacts_by_source(
     existing_source: Dict[str, Any],
