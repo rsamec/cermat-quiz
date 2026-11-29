@@ -9,14 +9,14 @@ toc: true
 
 Příklady aplikací, kde lze využít [data](/inputs) z banky úloh
 
-- [Notebook LM](https://notebooklm.google.com/) - vytvaření výukových video, audio a textových materiálů - [návod](/blog/2025-october/#vyuziti-v-notebook-lm)
+- [Gemini Notebook](https://notebooklm.google.com/) - vytvaření výukových video, audio a textových materiálů - [návod](/blog/2025-october/#vyuziti-v-notebook-lm)
 - interaktivní plocha [TLDR Canvas](https://www.tldraw.com/) - umožnuje práci více uživatelů najednou - [návod](/blog/2025-october/#vyuziti-v-tldr-canvasu)
 
 Příklady aplikace, která využívají [data](/inputs) z banky úloh.
 - trénovací PWA aplikace [eforms](https://www.eforms.cz) - podpora pro práci offline
 - playground [ObservableHQ](https://observablehq.com)
 
-## NotebookLM
+## Gemin Notebook
 
 Zdroje vloženy jako celé testy
 ![alt text](image-1.png)

@@ -4,7 +4,7 @@ style: /assets/css/main.css
 ---
 <div class="hero">
   <h1>Banka úloh</h1>
-  <h2>Mimooficiální databanka úloh a postupů řešení</h2>
+  <h2>Databanka úloh a postupů řešení</h2>
   <a href="/blog/2026-february/">Novinky</a>
 
   <video src="./assets/databanka.mp4" autoplay playsinline muted controls style="width: 100%;"></video>
@@ -148,15 +148,6 @@ function plotWaffle(groupedData) {
 }
 
 ```
-**Smyslem** tohoto projektu je **zdarma** poskytnout [strukturovaná data](/inputs) pro tvorbu vlastních výukových materiálů (video, audia, pracovní listy, kvízů, kartiček, html stránek, vlastních aplikací,...). 
-
-<div class="tip" label="Tvorba výukových materiálu">
-    
-  Nejjednodušší způsob jak vytvořit **vyukové materiály na míru** na pár kliků je stáhnout **balíčky zadání a řešení úloh** ve formátu markdown <i class="fa fa-brands fa-markdown"></i><span> níže</span> a nahrát do aplikace, např. <a href="https://notebooklm.google.com/" target="_blank">NotebookLM</a>.
-
-  Případně prozkoumejte další možnosti integrace <a href="/embedding">více informací</a>.
-</div>
-
 ## Cermat úlohy
 
 ### Zadání úloh
@@ -192,6 +183,10 @@ Balíček **všech zadání úloh** ve formátu markdown členěno dle **granula
 </ul>
 
 ### Řešení úloh
+
+<div class="tip" label="Matematika je strukturální">
+  Jakmile přestanete slovní úlohy vnímat jako příběhy a začnete je číst jako schémata, přestanete hádat, jakou operaci použít, a začnete systematicky odvozovat řešení. 
+</div>
 
 <div class="grid grid-cols-4" style="grid-auto-rows: auto;">
   <div class="card">
@@ -393,6 +388,17 @@ ${
 
 ---
 
+## O projektu
+
+Jde o **neziskový produkt**, kde hlavním **smyslem** je **zdarma** poskytnout [strukturovaná data](/inputs) pro tvorbu vlastních výukových materiálů (video, audia, pracovní listy, kvízů, kartiček, html stránek, vlastních aplikací,...). 
+
+<div class="tip" label="Tvorba výukových materiálu">
+    
+  Nejjednodušší způsob jak vytvořit **vyukové materiály na míru** na pár kliků je stáhnout **balíčky zadání a řešení úloh** ve formátu markdown <a href="/#cermat-ulohy"><i class="fa fa-brands fa-markdown"></i> zde<a> a použít v AI nástrojích, např. nahrát do aplikace <a href="https://notebooklm.google.com/" target="_blank">Gemini Notebook</a>.
+
+  Případně prozkoumejte další možnosti integrace <a href="/embedding">více informací</a>.
+</div>
+
 ## Co nabízíme
 
 <div class="grid grid-cols-4" style="grid-auto-rows: auto;"> 
@@ -440,8 +446,6 @@ ${
   </div> -->
 </div>
 
-
----
 
 ## Další kroky
 
@@ -504,3 +508,5 @@ Zde je několik nápadů, co byste mohli vyzkoušet…
 }
 
 </style>
+
+

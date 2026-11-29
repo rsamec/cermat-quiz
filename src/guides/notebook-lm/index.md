@@ -1,5 +1,5 @@
 ---
-title: Automatizace Notebook LM
+title: Automatizace Gemini Notebook
 sidebar: true
 header: false
 footer: false

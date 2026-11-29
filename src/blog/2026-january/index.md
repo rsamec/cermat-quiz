@@ -23,7 +23,7 @@ Data banka rozšířena o [úlohy od ČT EDU](/ctedu/picker).
 - balíčky (markdown formát - vhodný pro AI/automatizaci)
 
 
-## Automatizace generování artifacts (audio, infografiky, ...) z aplikace NotebookLM z banky úloh
+## Automatizace generování artifacts (audio, infografiky, ...) z aplikace Gemini Notebook z banky úloh
 
 
 Přidán [návod](/guides/notebook-lm/index), jak automaticky generovat artifacts na základě dat z banky úloh.

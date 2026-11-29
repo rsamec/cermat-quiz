@@ -96,7 +96,7 @@ export default {
         { name: "Data", path: "/inputs" },
         { name: "Integrace", path: "/embedding" },
         { name: "AI", path: "/ai" },
-        { name: "Automatizace NotebookLM", path: "/guides/notebook-lm/index" },
+        { name: "Automatizace Gemini Notebook", path: "/guides/notebook-lm/index" },
       ]
     },
     {

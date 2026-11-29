@@ -20,10 +20,16 @@ Banka úloh výchází z oficiálních cermat úloh. Použité formáty dat k te
   Využití dat je limitováno dodržením pravidel <a href="https://prijimacky.cermat.cz/files/files/CZVV_pravidla-vyuziti-webstrankyn.pdf">CERMAT licence</a>.
 </div>
 
+
 Navíc jsou k dispozici postupy řešení matematických úloh (vše ve formátu **json**)
+<div class="warning" label="Work in progress">
+  Jde o proprietární formát, jak strukturovat řešení matematických úloh.
+</div>
+
 - **slovní úlohy** - dedukční stromy
 - **výrazy a rovnice** - kroky s úpravami výrazů a rovnic
 - **konstruční úlohy** - kroky konstrukce geometrických útvarů
+
 
 
 ## Další formáty dat

@@ -74,13 +74,17 @@ const opacity = 0.3;
 
 Slovní úlohy jsou řešeny rozložením na podproblémy, které jsou řešitelné pomocí jednoduchých početních operacích.
 
-<div class="tip" label="Řešení logickou úvahou">
-  Žádné sestavování rovnic. Žádné výpočty.
+<div class="tip" label="Matematika je strukturální">
+  Jakmile přestanete slovní úlohy vnímat jako příběhy a začnete je číst jako schémata, přestanete hádat, jakou operaci použít, a začnete systematicky odvozovat řešení. 
 </div>
 
 Zápis řešení je ve formě dedukčního stromu a slouží jako __strukturovaná reprezentace řešení__ úlohy.
 
 Řešení úlohy je rozděleno na posloupnost __jednoduchých kroků__. Pořadí a návaznosti jednotlivých kroků definuje  dedukčního strom, kde __kroky__ jsou __uzly stromu__ a __vrchol stromu__ je __konečný výsledek__.
+
+<div class="tip" label="Řešení logickou úvahou">
+  Žádné sestavování rovnic. Žádné výpočty.
+</div>
 
 Podrobnosti a příklady, jak vytvořit dedukční strom [zde](#dedukcni-strom)
 
@@ -224,7 +228,6 @@ Predikáty umožňují formalní zápis situačního modelu úlohy.
       <td>(inverse=true,</br> entities=[počet výrobků, počet pracovníků])</td>
       <td>Nepřímá úměra platí mezi veličinami počet výrobků a počet pracovníků.</td>
     </tr>
-
     <tr>
       <td><div class="badge">COMMON SENSE</div> common sense</td>
       <td>(description=...)</td>

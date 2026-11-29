@@ -18,7 +18,7 @@ const groupedBySchoolYear = groupBySchoolYear(ctEduFolders)
 ```
 <!-- Cards with big numbers -->
 
-<div class="grid grid-cols-4">
+<div class="grid grid-cols-4" style="grid-auto-rows: auto;">
  ${Object.entries(groupedBySchoolYear).map(([year, periods]) => html`<div class="card">
     <div class="v-stack v-stack--l">
     <div class="v-stack v-stack--s">

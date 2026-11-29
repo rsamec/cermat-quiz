@@ -7,6 +7,11 @@ toc: true
 
 # Struktura slovních úloh
 
+<div class="tip" label="Matematika je strukturální">
+  Jakmile přestanete slovní úlohy vnímat jako příběhy a začnete je číst jako schémata, přestanete hádat, jakou operaci použít, a začnete systematicky odvozovat řešení. 
+</div>
+
+
 Základní přehled struktury slovních úloh naleznete na následujících odkazech.
 
 ## Cermat slovní úloh
@@ -19,3 +24,10 @@ Základní přehled struktury slovních úloh naleznete na následujících odka
 - [struktura dle predikátů](apps/ctedu-word-problems-structure-predicates)
 
 
+## Mini aplikace na trénování úloh
+
+- Vyplňovačka - trénuj a vyplň řešení úloh, automatická kontrola správnosti a počítání bodů
+- Kalkulačka - trénuj strukturované myšlení, nudné **výpočty deleguj na kalkulátor**
+- Rozhodovačka - trénuj **převod odvozovacích pravidel** na výpočet
+- Obarvovačka - **barevný rozpad predikátů a dedukcí** a vizualizace jejich převodu na výpočet
+- Přesouvačka - **interaktivní barevný rozpad predikátů a dedukcí** a vizualizace jejich převodu na výpočet

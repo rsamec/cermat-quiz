@@ -18,7 +18,7 @@ Postupy řešení slovních úloh nově k dispozici ve formátech
 ![alt text](tldr.png)
 
 
-## Využití v Notebook LM
+## Využití v Gemini Notebook
 K nahrání strukturovaného řešení slovních úloh si stáhněte *.md soubor nebo zkopírujete obsah pomocí Copy tlačítka. 
 
 1. Klikněte na tlačítko Data - Rozbor úloh - markdown
@@ -30,11 +30,11 @@ K nahrání strukturovaného řešení slovních úloh si stáhněte *.md soubor
 ![alt text](image-1.png)
 
 
-3. Otevři [Notebook LM](https://notebooklm.google.com/)
+3. Otevři [Gemini Notebook](https://notebooklm.google.com/)
 4. Vložit jako source
 
 <div class="tip" label="Jednotlivé úlohy jako samostatné zdroje">
-  Vložení jednotlivých úloh jako samostatné zdroje v Notebook LM
+  Vložení jednotlivých úloh jako samostatné zdroje v Gemini Notebook
 </div>
 
 1. Otevřete [slovní úlohy](/word-problems-summary).
