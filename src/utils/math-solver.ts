@@ -112,7 +112,7 @@ function recurExpr(node, level, requiredLevel = 0, parentContext: DeduceContext 
   if (expression) {
     let expr = parser.parse(expression);
     const variables = expr.variables();
-    // console.log(level, node, quantity, expression.toString(), expr.toString(), variables, context)    
+    //console.log(level, node, quantity, expression.toString(), expr.toString(), variables, context)    
     for (let variable of variables) {
       const res = recurExpr(context[variable], level + 1, requiredLevel, parentContext);
 
@@ -135,24 +135,28 @@ function recurExpr(node, level, requiredLevel = 0, parentContext: DeduceContext 
         expr = expr.substitute(`base${variable}`, res);
         expr = expr.substitute(`rest${variable}`, res);
         if (level >= requiredLevel) {
+          // const before = expr.toString();
           expr = expr.simplify()
+          // console.log(before, "-->", expr.toString())
         }
       }
-      else {
+      else {        
         const q = res.quantity ?? res.ratio ?? res.ratios;
         const baseQ = res.baseQuantity;
         const restQ = res.restQuantity;
 
         if (typeof q == 'number' || !isNaN(parseFloat(q)) || Array.isArray(q)) {
+          //console.log(":", variable, q, expr.toString())
           expr = parser.parse(cleanUpExpression(expr, variable))
           if (level >= requiredLevel || Array.isArray(q)) {
-
+            // const before = expr.toString();
             expr = expr.simplify({ [variable]: parentContext?.checkFraction && checkFraction(q) ? getFraction(q) : q })
             //expr = expr.simplify({ [variable]: q})
+            // console.log("::::", before, "-->", expr.toString())
             //console.log(":", variable, q, expr.toString())
           }
           else {
-            // console.log("::", variable, context[variable], expr.toString())
+            //console.log("::", variable, context[variable], expr.toString())
             for (let [key, values] of Object.entries(colors)) {
               if (values.includes(context[variable])) {
                 expr = expr.substitute(variable, parser.parse(`color(${key},${variable},${uniqueColorsKey(key, parentContext)})`))
@@ -677,9 +681,10 @@ function tokensToTex(tokens, opts = {}) {
         if (f != null && f != "color" && f != "bgColor") {
 
         }
-
         if (tok.value === "sqrt" && args.length === 1) {
           stack.push(`\\sqrt{${args[0]}}`);
+        } else if (["gcd", "lcd"].includes(f)) {
+          stack.push(`${f}\\left(${args.join(", ")}\\right)`);        
         } else if (["sin", "cos", "tan", "log", "ln"].includes(tok.value)) {
           stack.push(`\\${tok.value}\\left(${args.join(", ")}\\right)`);
         } else if (f == "color" && args.length === 3) {

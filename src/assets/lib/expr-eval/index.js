@@ -75,73 +75,242 @@ function ternaryInstruction(value) {
   return new Instruction(IOP3, value);
 }
 
-function simplify(tokens, unaryOps, binaryOps, ternaryOps, values) {
-  var nstack = [];
-  var newexpression = [];
-  var n1, n2, n3;
-  var f;
+
+function simplify(tokens, unaryOps, binaryOps, ternaryOps, values, functions) {
+  var stack = [];
+
+  function fragment(tokens, value, constant, callable) {
+    return {
+      tokens: tokens,
+      value: value,
+      constant: constant,
+      callable: callable
+    };
+  }
+
+  function popArgs(count) {
+    var args = [];
+    while (count-- > 0) {
+      args.unshift(stack.pop());
+    }
+    return args;
+  }
+
+  function combine(parts, instruction) {
+    var result = [];
+
+    parts.forEach(function (part) {
+      result.push.apply(result, part.tokens);
+    });
+
+    if (instruction) {
+      result.push(instruction);
+    }
+
+    return result;
+  }
+
+  function allConstant(parts) {
+    return parts.every(function (part) {
+      return part.constant;
+    });
+  }
+
   for (var i = 0; i < tokens.length; i++) {
     var item = tokens[i];
     var type = item.type;
-    if (type === INUMBER || type === IVARNAME) {
-      if (Array.isArray(item.value)) {
-        nstack.push.apply(nstack, simplify(item.value.map(function (x) {
-          return new Instruction(INUMBER, x);
-        }).concat(new Instruction(IARRAY, item.value.length)), unaryOps, binaryOps, ternaryOps, values));
+    var f, parts, value;
+
+    if (type === INUMBER) {
+      stack.push(fragment([item], item.value, true));
+
+    } else if (type === IVARNAME) {
+      stack.push(fragment([item], undefined, false));
+
+    } else if (type === IVAR) {
+      if (functions && item.value in functions) {
+        value = functions[item.value];
+
+        stack.push(fragment([item], undefined, false, value));
+
+      } else if (Object.prototype.hasOwnProperty.call(values, item.value)) {
+        value = values[item.value];
+
+        if (typeof value === 'function') {
+          stack.push(fragment([item], undefined, false, value));
+        } else {
+          stack.push(fragment(
+            [new Instruction(INUMBER, value)],
+            value,
+            true
+          ));
+        }
+
       } else {
-        nstack.push(item);
+        stack.push(fragment([item], undefined, false));
       }
-    } else if (type === IVAR && values.hasOwnProperty(item.value)) {
-      item = new Instruction(INUMBER, values[item.value]);
-      nstack.push(item);
-    } else if (type === IOP2 && nstack.length > 1) {
-      n2 = nstack.pop();
-      n1 = nstack.pop();
-      f = binaryOps[item.value];
-      item = new Instruction(INUMBER, f(n1.value, n2.value));
-      nstack.push(item);
-    } else if (type === IOP3 && nstack.length > 2) {
-      n3 = nstack.pop();
-      n2 = nstack.pop();
-      n1 = nstack.pop();
-      if (item.value === '?') {
-        nstack.push(n1.value ? n2.value : n3.value);
-      } else {
-        f = ternaryOps[item.value];
-        item = new Instruction(INUMBER, f(n1.value, n2.value, n3.value));
-        nstack.push(item);
-      }
-    } else if (type === IOP1 && nstack.length > 0) {
-      n1 = nstack.pop();
+    } else if (type === IOP1) {
+      parts = popArgs(1);
       f = unaryOps[item.value];
-      item = new Instruction(INUMBER, f(n1.value));
-      nstack.push(item);
+
+      if (parts[0].constant) {
+        value = f(parts[0].value);
+
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          undefined,
+          false
+        ));
+      }
+
+    } else if (type === IOP2) {
+      parts = popArgs(2);
+      f = binaryOps[item.value];
+
+      if (allConstant(parts) && f) {
+        value = f(parts[0].value, parts[1].value);
+
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          undefined,
+          false
+        ));
+      }
+
+    } else if (type === IOP3) {
+      parts = popArgs(3);
+      f = ternaryOps[item.value];
+
+      if (allConstant(parts)) {
+        if (item.value === '?') {
+          value = parts[0].value
+            ? parts[1].value
+            : parts[2].value;
+        } else {
+          value = f(
+            parts[0].value,
+            parts[1].value,
+            parts[2].value
+          );
+        }
+
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          undefined,
+          false
+        ));
+      }
+
+    } else if (type === IFUNCALL) {
+      parts = popArgs(item.value + 1);
+
+      var fn = parts[0];
+      var args = parts.slice(1);
+
+      if (fn.callable && allConstant(args)) {
+        value = fn.callable.apply(
+          undefined,
+          args.map(function (arg) {
+            return arg.value;
+          })
+        );
+
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          undefined,
+          false
+        ));
+      }
+
+    } else if (type === IARRAY) {
+      parts = popArgs(item.value);
+
+      if (allConstant(parts)) {
+        value = parts.map(function (part) {
+          return part.value;
+        });
+
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          undefined,
+          false
+        ));
+      }
+
+    } else if (type === IMEMBER) {
+      parts = popArgs(1);
+
+      if (parts[0].constant) {
+        value = parts[0].value[item.value];
+
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true,
+          typeof value === 'function' ? value : undefined
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          undefined,
+          false
+        ));
+      }
+
     } else if (type === IEXPR) {
-      while (nstack.length > 0) {
-        newexpression.push(nstack.shift());
-      }
-      newexpression.push(new Instruction(IEXPR, simplify(item.value, unaryOps, binaryOps, ternaryOps, values)));
-    } else if (type === IMEMBER && nstack.length > 0) {
-      n1 = nstack.pop();
-      nstack.push(new Instruction(INUMBER, n1.value[item.value]));
-    } /* else if (type === IARRAY && nstack.length >= item.value) {
-      var length = item.value;
-      while (length-- > 0) {
-        newexpression.push(nstack.pop());
-      }
-      newexpression.push(new Instruction(IARRAY, item.value));
-    } */ else {
-      while (nstack.length > 0) {
-        newexpression.push(nstack.shift());
-      }
-      newexpression.push(item);
+      var nested = simplify(
+        item.value,
+        unaryOps,
+        binaryOps,
+        ternaryOps,
+        values,
+        functions
+      );
+
+      stack.push(fragment(
+        [new Instruction(IEXPR, nested)],
+        undefined,
+        false
+      ));
+
+    } else {
+      stack.push(fragment([item], undefined, false));
     }
   }
-  while (nstack.length > 0) {
-    newexpression.push(nstack.shift());
-  }
-  return newexpression;
+
+  return combine(stack);
 }
+
 
 function substitute(tokens, variable, expr) {
   var newexpression = [];
@@ -494,7 +663,7 @@ function Expression(tokens, parser) {
 
 Expression.prototype.simplify = function (values) {
   values = values || {};
-  return new Expression(simplify(this.tokens, this.unaryOps, this.binaryOps, this.ternaryOps, values), this.parser);
+  return new Expression(simplify(this.tokens, this.unaryOps, this.binaryOps, this.ternaryOps, values, this.functions), this.parser);
 };
 
 Expression.prototype.substitute = function (variable, expr) {

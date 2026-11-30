@@ -368,6 +368,7 @@ export type CommonSense = {
 
 export type CompareAndPartEqual = {
   kind: 'comp-part-eq'
+  nthPart: Agent
 }
 
 export type Scale = {
@@ -507,7 +508,9 @@ export function ctorRate(agent: string | Agent, baseQuantity: number = 1) {
 export function ctorRestQuantity(agent: string | Agent) {
   return { kind: 'rest-quantity', agent: normalizeToAgent(agent) } as RestQuantity
 }
-
+export function ctorCompPartEqual(nthPart: string | Agent): CompareAndPartEqual {
+  return { kind: 'comp-part-eq', nthPart: normalizeToAgent(nthPart) }
+}
 export function ctorQuotaQuantity(agent: string | Agent) {
   return { kind: 'quota-quantity', agent: normalizeToAgent(agent) } as QuotaQuantity
 }
@@ -2169,7 +2172,13 @@ function inferToPartWholeRatio(part: Container | Rate | Quota, whole: Container 
   }
 }
 
-
+function compareDiffRuleEx(a: Container, b: ComparisonDiff) {
+  const plus = isNumber(a.quantity) && isNumber(b.quantity) ? a.quantity + b.quantity : wrapToQuantity(`a.quantity + b.quantity`, { a, b })
+  const minus = isNumber(a.quantity) && isNumber(b.quantity) ? a.quantity - b.quantity : wrapToQuantity(`a.quantity - b.quantity`, { a, b })
+  return equalAgent(a.agent, b.minuend)
+    ? minus
+    : plus;
+}
 function compareDiffRule(a: Container, b: ComparisonDiff): Container {
   if (!(equalAgent(a.agent, b.minuend) || equalAgent(a.agent, b.subtrahend))) {
     throw `CompareDiff: Mismatch agents ${a.agent} any of ${b.minuend} ${b.subtrahend}`
@@ -2178,15 +2187,10 @@ function compareDiffRule(a: Container, b: ComparisonDiff): Container {
     throw `Mismatch entity ${a.entity}, ${b.entity}`
   }
 
-  const plus = isNumber(a.quantity) && isNumber(b.quantity) ? a.quantity + b.quantity : wrapToQuantity(`a.quantity + b.quantity`, { a, b })
-  const minus = isNumber(a.quantity) && isNumber(b.quantity) ? a.quantity - b.quantity : wrapToQuantity(`a.quantity - b.quantity`, { a, b })
-
   return {
     kind: 'cont',
     agent: equalAgent(a.agent, b.minuend) ? b.subtrahend : b.minuend,
-    quantity: equalAgent(a.agent, b.minuend)
-      ? minus
-      : plus,
+    quantity: compareDiffRuleEx(a, b),
     entity: b.entity
   }
 }
@@ -2322,17 +2326,18 @@ function inferProductRule(items: Container[], b: ProductCombine | Product): Ques
 }
 
 
-function gcdRule(values: NumberOrExpression[], b: GCD): Container {
+function gcdRule(items: Container[], b: GCD): Container {
+  const values = items.map(d => d.quantity);
   return {
     kind: 'cont', agent: [b.agent],
-    quantity: areNumbers(values) ? gcdCalc(values) : wrapToQuantity(`gcd(${values.join(',')})`),
+    quantity: areNumbers(values) ? gcdCalc(values) : wrapToQuantity(`gcd(${items.map((d, i) => `y${i + 1}.quantity`).join(",")})`, Object.fromEntries(items.map((d, i) => [`y${i + 1}`, d]))),
     entity: b.entity,
     unit: b.unit
   }
 }
 function inferGcdRule(items: Container[], b: GCD): Question<Container> {
+  const result = gcdRule(items, b)
   const values = items.map(d => d.quantity);
-  const result = gcdRule(values, b)
   return {
     name: gcdRule.name,
     inputParameters: extractKinds(b),
@@ -2345,18 +2350,19 @@ function inferGcdRule(items: Container[], b: GCD): Question<Container> {
   }
 }
 
-function lcdRule(values: NumberOrExpression[], b: LCD): Container {
+function lcdRule(items: (Container | Rate)[], b: LCD): Container {
+  const values = items.map(d => d.quantity);
   return {
     kind: 'cont',
     agent: [b.agent],
-    quantity: areNumbers(values) ? lcdCalc(values) : wrapToQuantity(`lcd(${values.join(',')})`),
+    quantity: areNumbers(values) ? lcdCalc(values) : wrapToQuantity(`lcd(${items.map((d, i) => `y${i + 1}.quantity`).join(",")})`, Object.fromEntries(items.map((d, i) => [`y${i + 1}`, d]))),
     entity: b.entity,
     unit: b.unit
   }
 }
 function inferLcdRule(items: (Container | Rate)[], b: LCD): Question<Container> {
+  const result = lcdRule(items, b)
   const values = items.map(d => d.quantity);
-  const result = lcdRule(values, b)
   return {
     name: lcdRule.name,
     inputParameters: extractKinds(...items, b),
@@ -2895,7 +2901,7 @@ function toRateRule(a: Container | Rate, b: Container | Quota | Rate, rate: Rate
     throw `Mismatch angent ${a.agent}, ${b.agent}`
   }
   const baseQuantity = rate?.baseQuantity ?? 1;
-  const entity = a.kind ==="rate" ? a.entity: toEntity(a)
+  const entity = a.kind === "rate" ? a.entity : toEntity(a)
   return {
     kind: 'rate',
     agent: rate.agent ?? a.agent,
@@ -2916,7 +2922,7 @@ function inferToRateRule(a: Container | Rate, b: Container | Quota | Rate, rate:
     return {
       name: toRateRule.name,
       inputParameters: extractKinds(a, b, rate),
-      question: `Rozděl ${formatNumber(a.quantity)} ${formatEntity(a.kind === "rate"? a.entity: toEntity(a))} rovnoměrně ${formatNumber(b.quantity)} krát${result.baseQuantity !== 1 ? ` po ${formatNumber(result.baseQuantity)} ${formatEntity(b.kind === "cont" ? toEntity(b) : b.kind === "rate" ? b.entity : b.entityQuota)}` : ''}`,
+      question: `Rozděl ${formatNumber(a.quantity)} ${formatEntity(a.kind === "rate" ? a.entity : toEntity(a))} rovnoměrně ${formatNumber(b.quantity)} krát${result.baseQuantity !== 1 ? ` po ${formatNumber(result.baseQuantity)} ${formatEntity(b.kind === "cont" ? toEntity(b) : b.kind === "rate" ? b.entity : b.entityQuota)}` : ''}`,
       result,
       options: [
         { tex: `${formatNumber(a.quantity)} / ${formatNumber(b.quantity)}`, result: formatNumber(result.quantity), ok: rate.baseQuantity === 1 },
@@ -3416,38 +3422,31 @@ function matchAgent(d: AgentMatcher, a: { agent: string | Agent }) {
   return Array.isArray(a.agent) ? a.agent.includes(d) : d == a.agent;
 }
 
-function partEqualRule(a: Comparison, b: Container) {
-  if (!isNumber(a.quantity)) {
-    throw "partEqual are not supported by non quantity types"
+function partEqualRule(compare: Comparison, total: Container, nthPart: Agent): Container {
+  const isFirst = nthPart != null && equalAgent(compare.agentA, nthPart);
+  if (isNumber(compare.quantity) && (isFirst && compare.quantity > 0 || !isFirst && compare.quantity < 0)){
+    throw 'PartEqualRule supports only computing smaller agent from comparison'
   }
-  const subtrahend = a.quantity > 0 ? a.agentB : a.agentA;
-  const difference = a.quantity > 0 ? a.agentA : a.agentB;
-  const diff = compDiff({ minuend: b.agent, subtrahend, difference }, abs(a.quantity), a.entity);
-  const rest = compareDiffRule(b, diff);
-  if (!isNumber(rest.quantity)) {
-    throw "partEqual are not supported by non quantity types"
-  }
+  const agent = isFirst ? compare.agentA : compare.agentB
   return {
-    ...rest,
-    quantity: rest.quantity / 2
+    kind: 'cont',
+    agent: normalizeToAgent(agent),
+    quantity: isNumber(compare.quantity) && isNumber(total.quantity)
+      ? (total.quantity - abs(compare.quantity)) / 2
+      : wrapToQuantity(`(b.quantity - abs(diff.quantity))/2`, { diff: compare, b: total }),
+    entity: total.entity
   }
 }
-function inferPartEqualRule(a: Comparison, b: Container): Question<Container> {
-  if (!isNumber(a.quantity)) {
-    throw "partEqual are not supported by non quantity types"
-  }
-  const subtrahend = a.quantity > 0 ? a.agentB : a.agentA;
-  const difference = a.quantity > 0 ? a.agentA : a.agentB;
-  const diff = compDiff({ minuend: b.agent, subtrahend, difference }, abs(a.quantity), a.entity);
-  const result = partEqualRule(a, b)
+function inferPartEqualRule(diff: Comparison, b: Container, nthPart: Agent): Question<Container> {
+  const result = partEqualRule(diff, b, nthPart)
   return {
     name: partEqualRule.name,
-    inputParameters: extractKinds(a, b),
-    question: containerQuestion(result),
+    inputParameters: extractKinds(diff, b),
+    question: `${computeQuestion(result.quantity)} ${result.agent}${formatEntity(toEntity(result.entity))}?`,
     result,
-    options: isNumber(b.quantity) && isNumber(a.quantity) && isNumber(diff.quantity) ? [
-      { tex: `(${formatNumber(b.quantity)} - ${formatNumber(diff.quantity)}) / 2`, result: formatNumber((b.quantity - diff.quantity) / 2), ok: equalAgent(b.agent, diff.minuend) },
-      { tex: `(${formatNumber(b.quantity)} + ${formatNumber(diff.quantity)}) / 2`, result: formatNumber((b.quantity + diff.quantity) / 2), ok: !equalAgent(b.agent, diff.minuend) }
+    options: isNumber(b.quantity) && isNumber(diff.quantity) && isNumber(result.quantity) ? [
+      { tex: `(${formatNumber(b.quantity)} - ${formatNumber(diff.quantity)}) / 2`, result: formatNumber(result.quantity), ok: true },
+      { tex: `(${formatNumber(b.quantity)} - ${formatNumber(abs(diff.quantity))}) / 2 + ${formatNumber(abs(diff.quantity))})`, result: formatNumber(result.quantity), ok: false }
     ] : []
   }
 
@@ -3551,7 +3550,7 @@ function isQuestion(value: Question<TruePredicate> | TruePredicate): value is Qu
 }
 let globalFormatRatioAsLatex = true;
 export function inferenceRule(...args: Predicate[]): TruePredicate {
-  if (args.length < 1){
+  if (args.length < 1) {
     return null;
   }
   globalFormatRatioAsLatex = true;
@@ -3737,19 +3736,17 @@ function inferenceRuleEx(...args: Predicate[]): Question<TruePredicate> {
         : inferTransitiveRatioRule(a, b)
   }
   else if (a.kind === "comp" && (b.kind === "cont" || b.kind === "rate")) {
-
-    return kind === "comp-part-eq" && b.kind === "cont" ? inferPartEqualRule(a, b) : inferCompareRule(b, a);
+    return kind === "comp-part-eq" && b.kind === "cont" ? inferPartEqualRule(a, b, last.nthPart) : inferCompareRule(b, a);
   }
   else if ((a.kind === "cont" || a.kind == "rate") && b.kind === "comp") {
-
-    return kind === "comp-part-eq" && a.kind === "cont" ? inferPartEqualRule(b, a) : inferCompareRule(a, b);
+    return kind === "comp-part-eq" && a.kind === "cont" ? inferPartEqualRule(b, a, last.nthPart) : inferCompareRule(a, b);
   }
-  else if ((a.kind === "cont" || a.kind == "rate") && (b.kind === "cont" || b.kind == "quota" || b.kind ==="rate") && kind == "rate") {
+  else if ((a.kind === "cont" || a.kind == "rate") && (b.kind === "cont" || b.kind == "quota" || b.kind === "rate") && kind == "rate") {
     return inferToRateRule(a, b, last)
   }
-  else if ((b.kind === "cont" || b.kind == "rate") && (a.kind === "cont" || a.kind == "quota" || a.kind ==="rate") && kind == "rate") {
+  else if ((b.kind === "cont" || b.kind == "rate") && (a.kind === "cont" || a.kind == "quota" || a.kind === "rate") && kind == "rate") {
     return inferToRateRule(b, a, last)
-  }  
+  }
   else if ((a.kind === "cont" || a.kind === "quota" || a.kind === "rate") && b.kind == "rate") {
     return kind === "ratio"
       ? inferToPartWholeRatio(b, a, last)

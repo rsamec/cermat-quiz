@@ -1824,66 +1824,200 @@ function binaryInstruction(value) {
 function ternaryInstruction(value) {
   return new Instruction(IOP3, value);
 }
-function simplify(tokens, unaryOps, binaryOps, ternaryOps, values) {
-  var nstack = [];
-  var newexpression = [];
-  var n1, n2, n3;
-  var f;
+function simplify(tokens, unaryOps, binaryOps, ternaryOps, values, functions) {
+  var stack = [];
+  function fragment(tokens2, value2, constant, callable) {
+    return {
+      tokens: tokens2,
+      value: value2,
+      constant,
+      callable
+    };
+  }
+  function popArgs(count2) {
+    var args2 = [];
+    while (count2-- > 0) {
+      args2.unshift(stack.pop());
+    }
+    return args2;
+  }
+  function combine(parts2, instruction) {
+    var result = [];
+    parts2.forEach(function(part) {
+      result.push.apply(result, part.tokens);
+    });
+    if (instruction) {
+      result.push(instruction);
+    }
+    return result;
+  }
+  function allConstant(parts2) {
+    return parts2.every(function(part) {
+      return part.constant;
+    });
+  }
   for (var i = 0; i < tokens.length; i++) {
     var item = tokens[i];
     var type = item.type;
-    if (type === INUMBER || type === IVARNAME) {
-      if (Array.isArray(item.value)) {
-        nstack.push.apply(nstack, simplify(item.value.map(function(x) {
-          return new Instruction(INUMBER, x);
-        }).concat(new Instruction(IARRAY, item.value.length)), unaryOps, binaryOps, ternaryOps, values));
+    var f, parts, value;
+    if (type === INUMBER) {
+      stack.push(fragment([item], item.value, true));
+    } else if (type === IVARNAME) {
+      stack.push(fragment([item], void 0, false));
+    } else if (type === IVAR) {
+      if (functions && item.value in functions) {
+        value = functions[item.value];
+        stack.push(fragment([item], void 0, false, value));
+      } else if (Object.prototype.hasOwnProperty.call(values, item.value)) {
+        value = values[item.value];
+        if (typeof value === "function") {
+          stack.push(fragment([item], void 0, false, value));
+        } else {
+          stack.push(fragment(
+            [new Instruction(INUMBER, value)],
+            value,
+            true
+          ));
+        }
       } else {
-        nstack.push(item);
+        stack.push(fragment([item], void 0, false));
       }
-    } else if (type === IVAR && values.hasOwnProperty(item.value)) {
-      item = new Instruction(INUMBER, values[item.value]);
-      nstack.push(item);
-    } else if (type === IOP2 && nstack.length > 1) {
-      n2 = nstack.pop();
-      n1 = nstack.pop();
-      f = binaryOps[item.value];
-      item = new Instruction(INUMBER, f(n1.value, n2.value));
-      nstack.push(item);
-    } else if (type === IOP3 && nstack.length > 2) {
-      n3 = nstack.pop();
-      n2 = nstack.pop();
-      n1 = nstack.pop();
-      if (item.value === "?") {
-        nstack.push(n1.value ? n2.value : n3.value);
-      } else {
-        f = ternaryOps[item.value];
-        item = new Instruction(INUMBER, f(n1.value, n2.value, n3.value));
-        nstack.push(item);
-      }
-    } else if (type === IOP1 && nstack.length > 0) {
-      n1 = nstack.pop();
+    } else if (type === IOP1) {
+      parts = popArgs(1);
       f = unaryOps[item.value];
-      item = new Instruction(INUMBER, f(n1.value));
-      nstack.push(item);
+      if (parts[0].constant) {
+        value = f(parts[0].value);
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
+    } else if (type === IOP2) {
+      parts = popArgs(2);
+      f = binaryOps[item.value];
+      if (allConstant(parts) && f) {
+        value = f(parts[0].value, parts[1].value);
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
+    } else if (type === IOP3) {
+      parts = popArgs(3);
+      f = ternaryOps[item.value];
+      if (allConstant(parts)) {
+        if (item.value === "?") {
+          value = parts[0].value ? parts[1].value : parts[2].value;
+        } else {
+          value = f(
+            parts[0].value,
+            parts[1].value,
+            parts[2].value
+          );
+        }
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
+    } else if (type === IFUNCALL) {
+      parts = popArgs(item.value + 1);
+      var fn = parts[0];
+      var args = parts.slice(1);
+      if (fn.callable && allConstant(args)) {
+        value = fn.callable.apply(
+          void 0,
+          args.map(function(arg) {
+            return arg.value;
+          })
+        );
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
+    } else if (type === IARRAY) {
+      parts = popArgs(item.value);
+      if (allConstant(parts)) {
+        value = parts.map(function(part) {
+          return part.value;
+        });
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
+    } else if (type === IMEMBER) {
+      parts = popArgs(1);
+      if (parts[0].constant) {
+        value = parts[0].value[item.value];
+        stack.push(fragment(
+          [new Instruction(INUMBER, value)],
+          value,
+          true,
+          typeof value === "function" ? value : void 0
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
     } else if (type === IEXPR) {
-      while (nstack.length > 0) {
-        newexpression.push(nstack.shift());
-      }
-      newexpression.push(new Instruction(IEXPR, simplify(item.value, unaryOps, binaryOps, ternaryOps, values)));
-    } else if (type === IMEMBER && nstack.length > 0) {
-      n1 = nstack.pop();
-      nstack.push(new Instruction(INUMBER, n1.value[item.value]));
+      var nested = simplify(
+        item.value,
+        unaryOps,
+        binaryOps,
+        ternaryOps,
+        values,
+        functions
+      );
+      stack.push(fragment(
+        [new Instruction(IEXPR, nested)],
+        void 0,
+        false
+      ));
     } else {
-      while (nstack.length > 0) {
-        newexpression.push(nstack.shift());
-      }
-      newexpression.push(item);
+      stack.push(fragment([item], void 0, false));
     }
   }
-  while (nstack.length > 0) {
-    newexpression.push(nstack.shift());
-  }
-  return newexpression;
+  return combine(stack);
 }
 function substitute(tokens, variable, expr) {
   var newexpression = [];
@@ -2219,7 +2353,7 @@ function Expression(tokens, parser22) {
 }
 Expression.prototype.simplify = function(values) {
   values = values || {};
-  return new Expression(simplify(this.tokens, this.unaryOps, this.binaryOps, this.ternaryOps, values), this.parser);
+  return new Expression(simplify(this.tokens, this.unaryOps, this.binaryOps, this.ternaryOps, values, this.functions), this.parser);
 };
 Expression.prototype.substitute = function(variable, expr) {
   if (!(expr instanceof Expression)) {
@@ -3920,6 +4054,8 @@ function tokensToTex(tokens, opts = {}) {
         }
         if (tok.value === "sqrt" && args.length === 1) {
           stack.push(`\\sqrt{${args[0]}}`);
+        } else if (["gcd", "lcd"].includes(f)) {
+          stack.push(`${f}\\left(${args.join(", ")}\\right)`);
         } else if (["sin", "cos", "tan", "log", "ln"].includes(tok.value)) {
           stack.push(`\\${tok.value}\\left(${args.join(", ")}\\right)`);
         } else if (f == "color" && args.length === 3) {
@@ -4217,9 +4353,6 @@ function convertToExpression(expectedValue, compareTo, expectedValueOptions, var
     default:
       return `closeTo(${variable}, ${convertedValue})`;
   }
-}
-function compDiff({ minuend, subtrahend, difference }, quantity, entity) {
-  return { kind: "comp-diff", minuend: normalizeToAgent(minuend), subtrahend: normalizeToAgent(subtrahend), difference: normalizeToAgent(difference), quantity, entity };
 }
 function compareRule(a, b) {
   const aEntity = toEntity(a.entity);
@@ -5293,6 +5426,11 @@ function inferToPartWholeRatio(part, whole, last) {
     ] : []
   };
 }
+function compareDiffRuleEx(a, b) {
+  const plus = isNumber2(a.quantity) && isNumber2(b.quantity) ? a.quantity + b.quantity : wrapToQuantity(`a.quantity + b.quantity`, { a, b });
+  const minus = isNumber2(a.quantity) && isNumber2(b.quantity) ? a.quantity - b.quantity : wrapToQuantity(`a.quantity - b.quantity`, { a, b });
+  return equalAgent(a.agent, b.minuend) ? minus : plus;
+}
 function compareDiffRule(a, b) {
   if (!(equalAgent(a.agent, b.minuend) || equalAgent(a.agent, b.subtrahend))) {
     throw `CompareDiff: Mismatch agents ${a.agent} any of ${b.minuend} ${b.subtrahend}`;
@@ -5300,12 +5438,10 @@ function compareDiffRule(a, b) {
   if (a.entity != b.entity) {
     throw `Mismatch entity ${a.entity}, ${b.entity}`;
   }
-  const plus = isNumber2(a.quantity) && isNumber2(b.quantity) ? a.quantity + b.quantity : wrapToQuantity(`a.quantity + b.quantity`, { a, b });
-  const minus = isNumber2(a.quantity) && isNumber2(b.quantity) ? a.quantity - b.quantity : wrapToQuantity(`a.quantity - b.quantity`, { a, b });
   return {
     kind: "cont",
     agent: equalAgent(a.agent, b.minuend) ? b.subtrahend : b.minuend,
-    quantity: equalAgent(a.agent, b.minuend) ? minus : plus,
+    quantity: compareDiffRuleEx(a, b),
     entity: b.entity
   };
 }
@@ -5415,18 +5551,19 @@ function inferProductRule(items, b) {
     ] : []
   };
 }
-function gcdRule(values, b) {
+function gcdRule(items, b) {
+  const values = items.map((d) => d.quantity);
   return {
     kind: "cont",
     agent: [b.agent],
-    quantity: areNumbers(values) ? gcdCalc(values) : wrapToQuantity(`gcd(${values.join(",")})`),
+    quantity: areNumbers(values) ? gcdCalc(values) : wrapToQuantity(`gcd(${items.map((d, i) => `y${i + 1}.quantity`).join(",")})`, Object.fromEntries(items.map((d, i) => [`y${i + 1}`, d]))),
     entity: b.entity,
     unit: b.unit
   };
 }
 function inferGcdRule(items, b) {
+  const result = gcdRule(items, b);
   const values = items.map((d) => d.quantity);
-  const result = gcdRule(values, b);
   return {
     name: gcdRule.name,
     inputParameters: extractKinds(b),
@@ -5438,18 +5575,19 @@ function inferGcdRule(items, b) {
     ] : []
   };
 }
-function lcdRule(values, b) {
+function lcdRule(items, b) {
+  const values = items.map((d) => d.quantity);
   return {
     kind: "cont",
     agent: [b.agent],
-    quantity: areNumbers(values) ? lcdCalc(values) : wrapToQuantity(`lcd(${values.join(",")})`),
+    quantity: areNumbers(values) ? lcdCalc(values) : wrapToQuantity(`lcd(${items.map((d, i) => `y${i + 1}.quantity`).join(",")})`, Object.fromEntries(items.map((d, i) => [`y${i + 1}`, d]))),
     entity: b.entity,
     unit: b.unit
   };
 }
 function inferLcdRule(items, b) {
+  const result = lcdRule(items, b);
   const values = items.map((d) => d.quantity);
-  const result = lcdRule(values, b);
   return {
     name: lcdRule.name,
     inputParameters: extractKinds(...items, b),
@@ -6341,38 +6479,29 @@ function inferNthPartScaleByRule(multi, factor, nthPart) {
 function matchAgent(d, a) {
   return Array.isArray(a.agent) ? a.agent.includes(d) : d == a.agent;
 }
-function partEqualRule(a, b) {
-  if (!isNumber2(a.quantity)) {
-    throw "partEqual are not supported by non quantity types";
+function partEqualRule(compare, total, nthPart) {
+  const isFirst = nthPart != null && equalAgent(compare.agentA, nthPart);
+  if (isNumber2(compare.quantity) && (isFirst && compare.quantity > 0 || !isFirst && compare.quantity < 0)) {
+    throw "PartEqualRule supports only computing smaller agent from comparison";
   }
-  const subtrahend = a.quantity > 0 ? a.agentB : a.agentA;
-  const difference = a.quantity > 0 ? a.agentA : a.agentB;
-  const diff = compDiff({ minuend: b.agent, subtrahend, difference }, abs(a.quantity), a.entity);
-  const rest = compareDiffRule(b, diff);
-  if (!isNumber2(rest.quantity)) {
-    throw "partEqual are not supported by non quantity types";
-  }
+  const agent = isFirst ? compare.agentA : compare.agentB;
   return {
-    ...rest,
-    quantity: rest.quantity / 2
+    kind: "cont",
+    agent: normalizeToAgent(agent),
+    quantity: isNumber2(compare.quantity) && isNumber2(total.quantity) ? (total.quantity - abs(compare.quantity)) / 2 : wrapToQuantity(`(b.quantity - abs(diff.quantity))/2`, { diff: compare, b: total }),
+    entity: total.entity
   };
 }
-function inferPartEqualRule(a, b) {
-  if (!isNumber2(a.quantity)) {
-    throw "partEqual are not supported by non quantity types";
-  }
-  const subtrahend = a.quantity > 0 ? a.agentB : a.agentA;
-  const difference = a.quantity > 0 ? a.agentA : a.agentB;
-  const diff = compDiff({ minuend: b.agent, subtrahend, difference }, abs(a.quantity), a.entity);
-  const result = partEqualRule(a, b);
+function inferPartEqualRule(diff, b, nthPart) {
+  const result = partEqualRule(diff, b, nthPart);
   return {
     name: partEqualRule.name,
-    inputParameters: extractKinds(a, b),
-    question: containerQuestion(result),
+    inputParameters: extractKinds(diff, b),
+    question: `${computeQuestion(result.quantity)} ${result.agent}${formatEntity(toEntity(result.entity))}?`,
     result,
-    options: isNumber2(b.quantity) && isNumber2(a.quantity) && isNumber2(diff.quantity) ? [
-      { tex: `(${formatNumber(b.quantity)} - ${formatNumber(diff.quantity)}) / 2`, result: formatNumber((b.quantity - diff.quantity) / 2), ok: equalAgent(b.agent, diff.minuend) },
-      { tex: `(${formatNumber(b.quantity)} + ${formatNumber(diff.quantity)}) / 2`, result: formatNumber((b.quantity + diff.quantity) / 2), ok: !equalAgent(b.agent, diff.minuend) }
+    options: isNumber2(b.quantity) && isNumber2(diff.quantity) && isNumber2(result.quantity) ? [
+      { tex: `(${formatNumber(b.quantity)} - ${formatNumber(diff.quantity)}) / 2`, result: formatNumber(result.quantity), ok: true },
+      { tex: `(${formatNumber(b.quantity)} - ${formatNumber(abs(diff.quantity))}) / 2 + ${formatNumber(abs(diff.quantity))})`, result: formatNumber(result.quantity), ok: false }
     ] : []
   };
 }
@@ -6580,9 +6709,9 @@ function inferenceRuleEx(...args) {
   } else if (a.kind === "ratio" && b.kind === "ratio") {
     return kind === "diff" ? inferToDifferenceAsRatioRule(a, b, last) : kind === "comp-ratio" ? inferToPartWholeCompareRule(a, b) : inferTransitiveRatioRule(a, b);
   } else if (a.kind === "comp" && (b.kind === "cont" || b.kind === "rate")) {
-    return kind === "comp-part-eq" && b.kind === "cont" ? inferPartEqualRule(a, b) : inferCompareRule(b, a);
+    return kind === "comp-part-eq" && b.kind === "cont" ? inferPartEqualRule(a, b, last.nthPart) : inferCompareRule(b, a);
   } else if ((a.kind === "cont" || a.kind == "rate") && b.kind === "comp") {
-    return kind === "comp-part-eq" && a.kind === "cont" ? inferPartEqualRule(b, a) : inferCompareRule(a, b);
+    return kind === "comp-part-eq" && a.kind === "cont" ? inferPartEqualRule(b, a, last.nthPart) : inferCompareRule(a, b);
   } else if ((a.kind === "cont" || a.kind == "rate") && (b.kind === "cont" || b.kind == "quota" || b.kind === "rate") && kind == "rate") {
     return inferToRateRule(a, b, last);
   } else if ((b.kind === "cont" || b.kind == "rate") && (a.kind === "cont" || a.kind == "quota" || a.kind === "rate") && kind == "rate") {
@@ -8870,66 +8999,200 @@ function binaryInstruction2(value) {
 function ternaryInstruction2(value) {
   return new Instruction2(IOP32, value);
 }
-function simplify2(tokens, unaryOps, binaryOps, ternaryOps, values) {
-  var nstack = [];
-  var newexpression = [];
-  var n1, n2, n3;
-  var f;
+function simplify2(tokens, unaryOps, binaryOps, ternaryOps, values, functions) {
+  var stack = [];
+  function fragment(tokens2, value2, constant, callable) {
+    return {
+      tokens: tokens2,
+      value: value2,
+      constant,
+      callable
+    };
+  }
+  function popArgs(count2) {
+    var args2 = [];
+    while (count2-- > 0) {
+      args2.unshift(stack.pop());
+    }
+    return args2;
+  }
+  function combine(parts2, instruction) {
+    var result = [];
+    parts2.forEach(function(part) {
+      result.push.apply(result, part.tokens);
+    });
+    if (instruction) {
+      result.push(instruction);
+    }
+    return result;
+  }
+  function allConstant(parts2) {
+    return parts2.every(function(part) {
+      return part.constant;
+    });
+  }
   for (var i = 0; i < tokens.length; i++) {
     var item = tokens[i];
     var type = item.type;
-    if (type === INUMBER2 || type === IVARNAME2) {
-      if (Array.isArray(item.value)) {
-        nstack.push.apply(nstack, simplify2(item.value.map(function(x) {
-          return new Instruction2(INUMBER2, x);
-        }).concat(new Instruction2(IARRAY2, item.value.length)), unaryOps, binaryOps, ternaryOps, values));
+    var f, parts, value;
+    if (type === INUMBER2) {
+      stack.push(fragment([item], item.value, true));
+    } else if (type === IVARNAME2) {
+      stack.push(fragment([item], void 0, false));
+    } else if (type === IVAR2) {
+      if (functions && item.value in functions) {
+        value = functions[item.value];
+        stack.push(fragment([item], void 0, false, value));
+      } else if (Object.prototype.hasOwnProperty.call(values, item.value)) {
+        value = values[item.value];
+        if (typeof value === "function") {
+          stack.push(fragment([item], void 0, false, value));
+        } else {
+          stack.push(fragment(
+            [new Instruction2(INUMBER2, value)],
+            value,
+            true
+          ));
+        }
       } else {
-        nstack.push(item);
+        stack.push(fragment([item], void 0, false));
       }
-    } else if (type === IVAR2 && values.hasOwnProperty(item.value)) {
-      item = new Instruction2(INUMBER2, values[item.value]);
-      nstack.push(item);
-    } else if (type === IOP22 && nstack.length > 1) {
-      n2 = nstack.pop();
-      n1 = nstack.pop();
-      f = binaryOps[item.value];
-      item = new Instruction2(INUMBER2, f(n1.value, n2.value));
-      nstack.push(item);
-    } else if (type === IOP32 && nstack.length > 2) {
-      n3 = nstack.pop();
-      n2 = nstack.pop();
-      n1 = nstack.pop();
-      if (item.value === "?") {
-        nstack.push(n1.value ? n2.value : n3.value);
-      } else {
-        f = ternaryOps[item.value];
-        item = new Instruction2(INUMBER2, f(n1.value, n2.value, n3.value));
-        nstack.push(item);
-      }
-    } else if (type === IOP12 && nstack.length > 0) {
-      n1 = nstack.pop();
+    } else if (type === IOP12) {
+      parts = popArgs(1);
       f = unaryOps[item.value];
-      item = new Instruction2(INUMBER2, f(n1.value));
-      nstack.push(item);
+      if (parts[0].constant) {
+        value = f(parts[0].value);
+        stack.push(fragment(
+          [new Instruction2(INUMBER2, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
+    } else if (type === IOP22) {
+      parts = popArgs(2);
+      f = binaryOps[item.value];
+      if (allConstant(parts) && f) {
+        value = f(parts[0].value, parts[1].value);
+        stack.push(fragment(
+          [new Instruction2(INUMBER2, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
+    } else if (type === IOP32) {
+      parts = popArgs(3);
+      f = ternaryOps[item.value];
+      if (allConstant(parts)) {
+        if (item.value === "?") {
+          value = parts[0].value ? parts[1].value : parts[2].value;
+        } else {
+          value = f(
+            parts[0].value,
+            parts[1].value,
+            parts[2].value
+          );
+        }
+        stack.push(fragment(
+          [new Instruction2(INUMBER2, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
+    } else if (type === IFUNCALL2) {
+      parts = popArgs(item.value + 1);
+      var fn = parts[0];
+      var args = parts.slice(1);
+      if (fn.callable && allConstant(args)) {
+        value = fn.callable.apply(
+          void 0,
+          args.map(function(arg) {
+            return arg.value;
+          })
+        );
+        stack.push(fragment(
+          [new Instruction2(INUMBER2, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
+    } else if (type === IARRAY2) {
+      parts = popArgs(item.value);
+      if (allConstant(parts)) {
+        value = parts.map(function(part) {
+          return part.value;
+        });
+        stack.push(fragment(
+          [new Instruction2(INUMBER2, value)],
+          value,
+          true
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
+    } else if (type === IMEMBER2) {
+      parts = popArgs(1);
+      if (parts[0].constant) {
+        value = parts[0].value[item.value];
+        stack.push(fragment(
+          [new Instruction2(INUMBER2, value)],
+          value,
+          true,
+          typeof value === "function" ? value : void 0
+        ));
+      } else {
+        stack.push(fragment(
+          combine(parts, item),
+          void 0,
+          false
+        ));
+      }
     } else if (type === IEXPR2) {
-      while (nstack.length > 0) {
-        newexpression.push(nstack.shift());
-      }
-      newexpression.push(new Instruction2(IEXPR2, simplify2(item.value, unaryOps, binaryOps, ternaryOps, values)));
-    } else if (type === IMEMBER2 && nstack.length > 0) {
-      n1 = nstack.pop();
-      nstack.push(new Instruction2(INUMBER2, n1.value[item.value]));
+      var nested = simplify2(
+        item.value,
+        unaryOps,
+        binaryOps,
+        ternaryOps,
+        values,
+        functions
+      );
+      stack.push(fragment(
+        [new Instruction2(IEXPR2, nested)],
+        void 0,
+        false
+      ));
     } else {
-      while (nstack.length > 0) {
-        newexpression.push(nstack.shift());
-      }
-      newexpression.push(item);
+      stack.push(fragment([item], void 0, false));
     }
   }
-  while (nstack.length > 0) {
-    newexpression.push(nstack.shift());
-  }
-  return newexpression;
+  return combine(stack);
 }
 function substitute3(tokens, variable, expr) {
   var newexpression = [];
@@ -9265,7 +9528,7 @@ function Expression2(tokens, parser22) {
 }
 Expression2.prototype.simplify = function(values) {
   values = values || {};
-  return new Expression2(simplify2(this.tokens, this.unaryOps, this.binaryOps, this.ternaryOps, values), this.parser);
+  return new Expression2(simplify2(this.tokens, this.unaryOps, this.binaryOps, this.ternaryOps, values, this.functions), this.parser);
 };
 Expression2.prototype.substitute = function(variable, expr) {
   if (!(expr instanceof Expression2)) {

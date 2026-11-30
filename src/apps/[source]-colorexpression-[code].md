@@ -95,12 +95,12 @@ const useColors = deductionTree => {
 
 display(html`<div class="grid grid-cols-4" style="grid-auto-rows: auto;">
   ${valuesMap
-    .filter(({id, values}) => values.some(([key,d]) => useColors(d.deductionTree)))
+    .filter(({id, values}) => values.some(([key,d]) => convertToSimplifiedColorifySupportedTree(d.deductionTree) != null))
     .map(({id,values}, i) => {
     return html`<div>
         <div style="padding: 5px">${mdPlus.unsafe(quiz.content([id], { ids, render: 'content' }))}</div>        
         <div class="v-stack v-stack--m">${values       
-        .filter(([key,value]) => useColors(value.deductionTree))
+        // .filter(([key,value]) => useColors(value.deductionTree))
         .map(([key, value]) => {
             const {depth} = computeTreeMetrics(value.deductionTree);
             const hackedDTree = convertToSimplifiedColorifySupportedTree(value.deductionTree);

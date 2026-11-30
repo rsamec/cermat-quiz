@@ -1,4 +1,4 @@
-import { formatAngle, inferenceRule, nthQuadraticElements, isNumber, isQuantityPredicate, isRatioPredicate, isRatiosPredicate } from "../components/math.js"
+import { formatAngle, inferenceRule, nthQuadraticElements, isNumber, isQuantityPredicate, isRatioPredicate, isRatiosPredicate, compDiff, ctorDifference } from "../components/math.js"
 import type { Predicate, Container, Rate, ComparisonDiff, Comparison, Quota, Transfer, Delta, EntityDef, RatioComparison, PredicateKind, PartWholeRatio } from "../components/math.js"
 import { partionArray } from '../utils/common-utils.js';
 import { inferenceRuleWithQuestion } from "../math/math-configure.js"
@@ -75,6 +75,7 @@ function toAs(context: DeduceContext) {
 export function to(...children: Node[]): TreeNode {
   return { children: children }
 }
+
 export function toCont(child: TreeNode | Predicate, { agent, entity }: { agent: string, entity?: { entity: string, unit?: string } }): TreeNode {
   return toPredicate(child, mapToCont({ agent, entity }));
 }
@@ -1152,8 +1153,8 @@ export function convertToSimplifiedColorifySupportedTree(dTree: TreeNode) {
   if (useBase) return;
 
   const ruleNames = rules.map(d => d.name);
-  const hasAnyUnSupportedRules = (['convertRatioCompareToRatiosRule','convertToPartToPartRatios', 'nthTermExpressionRule', 'nthTermRule','solveEquationRule','gcdRule', 'lcdRule',
-   'convertRatioCompareToTwoPartRatioRule', 'convertRatioCompareToRatioRule','commonSense', 'alligationRule', 'partEqualRule'].some(d => ruleNames.includes(d)))   
+  const hasAnyUnSupportedRules = (['convertRatioCompareToRatiosRule','convertToPartToPartRatios', 'nthTermExpressionRule', 'nthTermRule','solveEquationRule',
+   'convertRatioCompareToTwoPartRatioRule', 'convertRatioCompareToRatioRule','commonSense', 'alligationRule'].some(d => ruleNames.includes(d)))   
   if (hasAnyUnSupportedRules) return;
   
   return dTree.children.some(d => d.kind == "eval-option") ? dTree.children.find(d => d.kind != "eval-option"): dTree;        

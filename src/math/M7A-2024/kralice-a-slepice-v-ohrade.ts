@@ -1,5 +1,5 @@
 
-import { cont, comp, rate, ctor, ctorOption } from "../../components/math";
+import { cont, comp, rate, ctorOption, ctorCompPartEqual } from "../../components/math";
 import { axiomInput, deduce } from "../../utils/deduce-utils";
 
 interface ZvirataVOhradeParams {
@@ -37,7 +37,7 @@ export default function build({ input }: {
       deduce(
         deduce(total, perHlava),
         slepicePlus,
-        ctor('comp-part-eq'),
+        ctorCompPartEqual(kralik)
       ),
       slepicePlus
     ),

@@ -1,4 +1,4 @@
-import { cont, ctor, ctorOption, sum, ctorDifference, contLength, ctorPercent, rate, lcd, doubleProduct, compRatio, ctorUnit, compRelativePercent, wholePercent, counterPercent, product, ratio, comp, ratios, nthPart, contArea, evalFormulaAsCont, formulaRegistry, dimensionEntity } from "../../components/math";
+import { cont, ctor, ctorOption, sum, ctorDifference, contLength, ctorPercent, rate, lcd, doubleProduct, compRatio, ctorUnit, compRelativePercent, wholePercent, counterPercent, product, ratio, comp, ratios, nthPart, contArea, evalFormulaAsCont, formulaRegistry, dimensionEntity, ctorCompPartEqual } from "../../components/math";
 import { createLazyMap, deduce, last, toPercent } from "../../utils/deduce-utils";
 
 export default createLazyMap({
@@ -242,7 +242,7 @@ function barevneSamolepky() {
                         ctorDifference("zbytek")
                     ),
                     comp("zelené", "žluté", -20, entity),
-                    ctor('comp-part-eq')
+                    ctorCompPartEqual("zelené")
                 ),
                 last(celkem),
                 ctor('ratio')

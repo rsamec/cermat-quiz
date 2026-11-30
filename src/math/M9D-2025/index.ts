@@ -1,4 +1,4 @@
-import { commonSense, compRatio, cont, ctor, ctorRatios, ctorUnit, nthPart, rate, ratio, ratios, ctorLinearEquation, ctorOption, sum, contLength, dimensionEntity, comp, ctorComplement, evalExprAsCont, pythagoras, compRelativePercent, ctorDifference, compRelative, ctorRate, triangleArea, doubleProduct, cubeArea, cubeVolume, evalFormulaAsCont, formulaRegistry, tuple, contAngle, compAngle, ctorBooleanOption, contRightAngle, triangleAngle } from "../../components/math";
+import { commonSense, compRatio, cont, ctor, ctorRatios, ctorUnit, nthPart, rate, ratio, ratios, ctorLinearEquation, ctorOption, sum, contLength, dimensionEntity, comp, ctorComplement, evalExprAsCont, pythagoras, compRelativePercent, ctorDifference, compRelative, ctorRate, triangleArea, doubleProduct, cubeArea, cubeVolume, evalFormulaAsCont, formulaRegistry, tuple, contAngle, compAngle, ctorBooleanOption, contRightAngle, triangleAngle, ctorCompPartEqual } from "../../components/math";
 import { anglesNames, createLazyMap, deduce, deduceAs, last, to, toCont, toQuota } from "../../utils/deduce-utils";
 
 export default createLazyMap({
@@ -193,7 +193,7 @@ function soutez() {
       ctorDifference("8-bodových a 10-bodových dohromady")
     ),
     _8vs10,
-    ctor("comp-part-eq")
+    ctorCompPartEqual("8-bodových")
   );
 
   const _10 = deduce(
