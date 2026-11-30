@@ -234,7 +234,7 @@ function draggable({ state, d, draggedId }){
               y={TILE_SIZE / 2 + (i - (arr.length - 1) / 2) * 17}
       
             >
-              {line}
+              {line.slice(0,6)}
             </tspan>
           ))}
           </text>
@@ -332,10 +332,10 @@ const valuesMap = ids.map(id => {
   return {id,values}
 }).filter(({values}) => values.length > 0)
 
-display(html`<div>
+display(html`<div class="grid grid-cols-1" style="grid-auto-rows: auto;">
   ${valuesMap
     .map(({id,values}, i) => {
-    return html`<div class="group-${i+1}">
+    return html`<div>
         <div style="padding: 5px">${mdPlus.unsafe(quiz.content([id], { ids, render: 'content' }))}</div>        
         <div class="v-stack v-stack--m">${values               
         .map(([key, value]) => {       

@@ -93,11 +93,11 @@ const useColors = deductionTree => {
 }
 
 
-display(html`<div>
+display(html`<div class="grid grid-cols-4" style="grid-auto-rows: auto;">
   ${valuesMap
     .filter(({id, values}) => values.some(([key,d]) => useColors(d.deductionTree)))
     .map(({id,values}, i) => {
-    return html`<div class="group-${i+1}">
+    return html`<div>
         <div style="padding: 5px">${mdPlus.unsafe(quiz.content([id], { ids, render: 'content' }))}</div>        
         <div class="v-stack v-stack--m">${values       
         .filter(([key,value]) => useColors(value.deductionTree))

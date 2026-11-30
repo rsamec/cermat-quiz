@@ -48,8 +48,8 @@ const valuesMap = ids.map(id => {
 ```
 
 ```js
-display(html`<div>
-  ${valuesMap.map(({id,values}, i) => html`<div class="group-${i+1}" role="tabpanel">
+display(html`<div class="grid grid-cols-4" style="grid-auto-rows: auto;">
+  ${valuesMap.map(({id,values}, i) => html`<div role="tabpanel">
       <div style="padding: 5px">${mdPlus.unsafe(quiz.content([id], { ids, render: 'content' }))}</div>
      <div class="v-stack v-stack--m">${values.map(([key, value]) => {
           const toggle = signal(false)

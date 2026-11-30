@@ -77,8 +77,8 @@ const valuesMap = ids.map(id => {
 
 
 
-display(html`<div>
-  ${valuesMap.map(({id,values}, i) => html`<div class="group-${i+1}" >
+display(html`<div class="grid grid-cols-1" style="grid-auto-rows: auto;">
+  ${valuesMap.map(({id,values}, i) => html`<div>
      <div style="padding: 5px">${mdPlus.unsafe(quiz.content([id], { ids, render: 'content' }))}</div>
      <div class="v-stack v-stack--m">${values.map(([key, value]) => {
         const metadata = metadataMap.get(key.toString());

@@ -15,7 +15,7 @@ import { html as rhtml } from '../utils/reactive-htl.js';
 import { signal,computed } from '@preact/signals-core';
 
 import { parseQuiz } from '../utils/quiz-parser.js';
-import { colorifyDeduceTree, jsonToMarkdownTree, computeTreeMetrics } from "../utils/deduce-utils.js";
+import { colorifyDeduceTree, jsonToMarkdownTree, computeTreeMetrics, convertToSimplifiedColorifySupportedTree } from "../utils/deduce-utils.js";
 import { convertTree, getAllLeafsWithAncestors } from '../utils/parse-utils.js';
 import { normalizeImageUrlsToAbsoluteUrls } from "../utils/quiz-string-utils.js";
 
@@ -93,26 +93,31 @@ const useColors = deductionTree => {
 }
 
 
-display(html`<div class="h-stack h-stack--l">
+display(html`<div class="grid grid-cols-4" style="grid-auto-rows: auto;">
   ${valuesMap
     .filter(({id, values}) => values.some(([key,d]) => useColors(d.deductionTree)))
     // .filter(({id}) => id == 7)
     .map(({id,values}, i) => {
-    return html`<div class="group-${i+1}" style="min-width:400px">
+    return html`<div>
         <div class="v-stack v-stack--m">${values       
         .filter(([key,value]) => useColors(value.deductionTree))
         .map(([key, value]) => {
-            const dTree = value.deductionTree;
-            const hackedDTree = dTree.children.some(d => d.kind == "eval-option") ? dTree.children.find(d => d.kind != "eval-option"): dTree;        
-            
-            const {depth, width, predicates, rules, useBase} = computeTreeMetrics(hackedDTree); 
-            
-            if (useBase) return '';
-            const ruleNames = rules.map(d => d.name);
-            if (['convertRatioCompareToRatiosRule','convertToPartToPartRatios', 'nthTermExpressionRule', 'nthTermRule','solveEquationRule','gcdRule', 'lcdRule',
-             'convertRatioCompareToTwoPartRatioRule', 'convertRatioCompareToRatioRule','commonSense', 'alligationRule', 'partEqualRule'].some(d => ruleNames.includes(d))) return '';
+            const {depth} = computeTreeMetrics(value.deductionTree);
+            const hackedDTree = convertToSimplifiedColorifySupportedTree(value.deductionTree);
+            if (hackedDTree == null) return '';
             
             const finalDepth = depth - 1;
+            const colorifyParamsForm = Inputs.form({
+                maxDepth: Inputs.range([0, finalDepth], {step: 1, value: finalDepth, label: "Maximální hloubka"}),
+                axioms:  Inputs.toggle({label:"Axioms", value: true}),
+                deductions: Inputs.toggle({label:"Deductions", value: true}),
+            });
+                    
+
+            const signalValue = signal(colorifyParamsForm.value);
+            colorifyParamsForm.addEventListener("input", e => {
+                signalValue.value = colorifyParamsForm.value;
+            })            
 
                             
             return rhtml`<div><h3>Úloha ${key}</h3><div>${computed(() => {   
