@@ -1,0 +1,4 @@
+(executable
+ (public_name deduction)
+ (name main)
+ (libraries deduction))
