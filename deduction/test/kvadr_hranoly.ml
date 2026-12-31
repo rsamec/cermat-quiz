@@ -49,15 +49,16 @@ module Shared = struct
 
   (* Polovina hrany 16 cm -> delší odvěsna menšího pravoúhlého trojúhelníku (8 cm) *)
   let maly_delsi_odvesna : (maly_delsi_odvesna, e_delka) container proof =
-    let half_expr : (maly_delsi_odvesna, e_delka) expr_formula proof =
+    let half_ratio : (delka_a, maly_delsi_odvesna, k_delka) ratio proof =
       Axiom
-        (PExprFormula
+        (PRatio
            {
-             target = "trojboký hranol,podstava,delší";
-             entity = ("délka", Measured "cm");
+             whole = "hranol, podstava";
+             part = "trojboký hranol,podstava,delší";
+             kind = "délka";
            })
     in
-    expr delka =: half_expr
+    PartFromWhole (delka, half_ratio)
 end
 
 (* 5.1: Vypočtěte v cm^3 objem jednoho z menších trojbokých hranolů.
@@ -69,7 +70,11 @@ module Task5_1 = struct
     let tri_area_expr : (maly_podstava, e_obsah) expr_formula proof =
       Axiom
         (PExprFormula
-           { target = "trojboký hranol"; entity = ("obsah", Measured "cm2") })
+           {
+             target = "trojboký hranol";
+             entity = ("obsah", Measured "cm2");
+             formula = Triangle_S;
+           })
     in
     expr maly_delsi_odvesna ++ sirka =: tri_area_expr
 
@@ -77,7 +82,11 @@ module Task5_1 = struct
     let vol_expr : (maly_objem, e_objem) expr_formula proof =
       Axiom
         (PExprFormula
-           { target = "trojboký hranol"; entity = ("objem", Measured "cm3") })
+           {
+             target = "trojboký hranol";
+             entity = ("objem", Measured "cm3");
+             formula = BaseArea_V;
+           })
     in
     expr maly_podstava ++ vyska =: vol_expr
 
@@ -115,6 +124,7 @@ module Task5_2 = struct
            {
              target = "trojboký hranol, podstava";
              entity = ("obsah", Measured "cm2");
+             formula = Triangle_S;
            })
     in
     expr delka ++ sirka =: tri_expr
@@ -134,6 +144,7 @@ module Task5_2 = struct
            {
              target = "trojboký hranol,přepona";
              entity = ("délka", Measured "cm");
+             formula = Pythagoras_c;
            })
     in
     expr maly_delsi_odvesna ++ sirka =: pyth_expr

@@ -1,7 +1,3 @@
 {
-    "servers": {
-        "my-mcp-server-9112745a": {
-            "url": "https://api.githubcopilot.com/mcp/"
-        },
-    }
+	"servers": {}
 }

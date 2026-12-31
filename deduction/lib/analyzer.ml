@@ -64,6 +64,11 @@ let conclusion_of_opt : type p. p proof -> any_prop_info option =
         | AnyProp (PContainer ca), AnyProp (PCompRatio cr) ->
             AnyProp (PContainer { agent = cr.agent_b; entity = ca.entity })
         | _ -> raise Missing_prop_info)
+    | PartFromCompAndRatio (c, r) -> (
+        match (go c, go r) with
+        | AnyProp (PComp cc), AnyProp (PCompRatio _) ->
+            AnyProp (PContainer { agent = cc.agent_b; entity = cc.entity })
+        | _ -> raise Missing_prop_info)
     | DeriveCompDiff (_, _, d) -> (
         match go d with
         | AnyProp (PCompDiff cd) ->
@@ -271,6 +276,7 @@ let rec depth : type p. p proof -> int =
   | DeriveCompRatio (a, b) -> d2 a b
   | ApplyCompRatio (a, b) -> d2 a b
   | ApplyCompRatioInvert (a, b) -> d2 a b
+  | PartFromCompAndRatio (a, b) -> d2 a b
   | DeriveAngle (a, b) -> d2 a b
   | DeriveAngleInvert (a, b) -> d2 a b
   | PartFromWhole (a, b) -> d2 a b
@@ -328,6 +334,7 @@ let rec width : type p. p proof -> int =
   | DeriveCompRatio (a, b) -> w2 a b
   | ApplyCompRatio (a, b) -> w2 a b
   | ApplyCompRatioInvert (a, b) -> w2 a b
+  | PartFromCompAndRatio (a, b) -> w2 a b
   | DeriveAngle (a, b) -> w2 a b
   | DeriveAngleInvert (a, b) -> w2 a b
   | PartFromWhole (a, b) -> w2 a b
@@ -410,6 +417,7 @@ let print_deduction_tree (root : 'p proof) : unit =
     | DeriveCompRatio (a, b) -> emit2 "COMP-RATIO" a b
     | ApplyCompRatio (base, r) -> emit2 "APPLY-COMP-RATIO" base r
     | ApplyCompRatioInvert (a, r) -> emit2 "APPLY-COMP-RATIO-INVERT" a r
+    | PartFromCompAndRatio (c, r) -> emit2 "PART-FROM-COMP-RATIO" c r
     | DeriveCompDiff (m, s, cd) -> emit3 "DERIVE-COMP-DIFF" m s cd
     | RecoverMinuend (s, d, cd) -> emit3 "RECOVER-MINUEND" s d cd
     | RecoverSubtrahend (m, d, cd) -> emit3 "RECOVER-SUBTRAHEND" m d cd

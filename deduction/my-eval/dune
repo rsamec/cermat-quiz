@@ -1,0 +1,4 @@
+(library
+ (name my_eval)
+ (public_name my-eval)
+ (libraries my-deduce smtml zarith))

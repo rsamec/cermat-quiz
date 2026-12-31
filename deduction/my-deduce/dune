@@ -1,0 +1,49 @@
+(copy_files ../lib/*.ml)
+
+(library
+ (name my_deduce)
+ (public_name my-deduce)
+ (modules predicates witness rules analyzer))
+
+(rule
+ (target my-deduce.mli)
+ (alias all)
+ (mode promote)
+ (deps predicates.ml witness.ml rules.ml analyzer.ml)
+ (action
+  (with-stdout-to
+   %{target}
+   (bash
+    "tmpdir=$(mktemp -d)
+trap 'rm -rf \"$tmpdir\"' EXIT
+cp predicates.ml witness.ml rules.ml analyzer.ml \"$tmpdir/\"
+cd \"$tmpdir\"
+for mod_file in predicates.ml witness.ml rules.ml analyzer.ml; do
+  mod_name=$(echo \"${mod_file%.ml}\" | awk '{print toupper(substr($0,1,1)) substr($0,2)}')
+  echo \"module $mod_name : sig\"
+  ocamlc -i \"$mod_file\" | python3 -c '
+import re, sys
+src = open(sys.argv[1]).read()
+docs = {}
+pat = re.compile(r\"^type\\s+(?:[^=]*?\\s+)?([a-z_][a-zA-Z0-9_\\x27]*)\\s*=[^\\n]*\\n\\s*(\\[@@(?:ocaml\\.)?doc\\s+\\\"(?:\\\\.|[^\\\"\\\\])*\\\"\\])\", re.M)
+for m in pat.finditer(src):
+    docs[m.group(1)] = m.group(2)
+pending = None
+for line in sys.stdin:
+    if pending and not line.startswith(\"  \"):
+        sys.stdout.write(\"  \" + pending + \"\\n\")
+        pending = None
+    sys.stdout.write(\"  \" + line)
+    m = re.match(r\"^type\\s+(?:[^=]*?\\s+)?([a-z_][a-zA-Z0-9_\\x27]*)\\s*=\", line)
+    if m and m.group(1) in docs:
+        if line.rstrip().endswith((\"=\", \"private\")):
+            pending = docs[m.group(1)]
+        else:
+            sys.stdout.write(\"  \" + docs[m.group(1)] + \"\\n\")
+if pending:
+    sys.stdout.write(\"  \" + pending + \"\\n\")
+' \"$mod_file\"
+  echo \"end\"
+  echo \"\"
+  ocamlc -c \"$mod_file\"
+done"))))

@@ -2,7 +2,7 @@ import { parseArgs } from "node:util";
 import { parseQuiz } from '../utils/quiz-parser.js';
 import { normalizeImageUrlsToAbsoluteUrls } from '../utils/quiz-string-utils.js';
 import wordProblems, { } from './word-problems.js';
-import { jsonToMarkdownChat } from "../utils/deduce-utils.js";
+import { jsonToMarkdownChat, jsonToMarkdownTree } from "../utils/deduce-utils.js";
 import { formatCode, relativeBaseUrl } from './utils.js'
 import path from 'path';
 import { readTextFromFile } from "../utils/file.utils.js";
@@ -28,7 +28,7 @@ const wordProblem = wordProblems[code];
 process.stdout.write(`---
 title: ${formatCode(code)}
 source: Cermat
-toc: false
+toc: true
 ---
 
 Heslovitý **strukturovaný postup** řešení úlohy je **instrukcí** pro AI, jak přeformulovat postup řešení do vhodné **srozumitelnější podoby**.
@@ -48,7 +48,11 @@ Doporučení pro vytvoření efektivního promptu pro AI. <a href="https://cloud
 
 <a download class="h-stack h-stack--s" href="/cermat/word-problems-${code}.md"  title="Řešení slovních úloh"><i class="fa fa-download"></i><span>stáhnout</span><a>
 
-## Náhled
+## Řešení krok za krokem
+
+<details open>
+<summary>Slovní úlohy</summary>
+
 \`\`\`md
 ${ids.map(id => {
   const values = (wordProblem?.[id] != null)
@@ -68,4 +72,34 @@ ${values.map(([key, value]) =>
 ${jsonToMarkdownChat(value.deductionTree).join("")}`).join("")} \n---` : ''
 }).join('')}
 \`\`\`
+
+</details>
+
+
+## Řešení dedukční strom
+
+<details open>
+<summary><summary>Slovní úlohy</summary></summary>
+
+\`\`\`md
+${ids.map(id => {
+  const values = (wordProblem?.[id] != null)
+    ? [[id, wordProblem[id]]]
+    : [1, 2, 3, 4]
+      .map(i => `${id}.${i}`)
+      .map(subId => wordProblem?.[subId])
+      .filter(Boolean)
+      .map((d, index) => [`${id}.${index + 1}`, d])
+
+
+  return values?.length > 0 ? `
+${quiz.content([id], { ids, render: 'content' })}\n
+---
+${values.map(([key, value]) =>
+    `**${key} Rozbor řešení úlohy** \n
+${jsonToMarkdownTree(value.deductionTree).join("")}`).join("")} \n---` : ''
+}).join('')}
+\`\`\`
+
+</details>
 `)

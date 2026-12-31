@@ -531,14 +531,13 @@ module TestCombineMisc = struct
     let c_prumer : (prumer, e_delka_cm) container proof =
       Axiom (PContainer { agent = "průměr"; entity = ("délka", Measured "cm") })
     in
-    let expr_polomer : (polomer, e_delka_cm) expr_formula proof =
-      Axiom
-        (PExprFormula { target = "poloměr"; entity = ("délka", Measured "cm") })
+    let ratio_polomer : (prumer, polomer, k_delka) ratio proof =
+      Axiom (PRatio { whole = "průměr"; part = "poloměr"; kind = "délka" })
     in
     let c_polomer : (polomer, e_delka_cm) container proof =
-      expr c_prumer =: expr_polomer
+      PartFromWhole (c_prumer, ratio_polomer)
     in
-    assert_prop_str "EvalExpr" c_polomer "C(poloměr, délka [cm])";
+    assert_prop_str "PartFromWhole(poloměr)" c_polomer "C(poloměr, délka [cm])";
 
     let c_pos : (pos, pozice * counted) container proof =
       Axiom (PContainer { agent = "č. 10"; entity = ("pozice", Counted) })

@@ -49,7 +49,8 @@
     "notebook:generate": "python3 ./src/notebook-lm/generate-artifacts-[code].json.py --code 2026-11-03 > ./src/notebook-lm/data/temp-artifacts-2026-11-03.json",
     "notebook:generate:rules": "python3 ./src/notebook-lm/generate-artifacts-[code].json.py --code rules-minimal > ./src/notebook-lm/data/temp-artifacts-rules-minimal.json",
     "notebook:download": "python3 ./src/notebook-lm/download-artifacts-[code].json.py --code 2026-11-03 > ./src/notebook-lm/data/artifacts-2026-11-03.json",
-    "notebook:all": "python3 ./src/notebook-lm/notebook-artifacts-[code].json.py --code 2026-01-20 > ./src/notebook-lm/data/artifacts-2026-01-20.json"
+    "notebook:all": "python3 ./src/notebook-lm/notebook-artifacts-[code].json.py --code 2026-01-20 > ./src/notebook-lm/data/artifacts-2026-01-20.json",
+    "ocaml:generate": "python3 ./src/ocaml-llm/generate-solution-[code].ml.py --code 2026-11-03 > ./src/ocaml-llm/solutions-M9B-2026.ml"
   },
   "dependencies": {
     "@lezer/common": "^1.2.2",

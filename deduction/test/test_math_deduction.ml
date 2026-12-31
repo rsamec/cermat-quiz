@@ -266,12 +266,36 @@ module Compare = struct
       Axiom
         (PContainer { agent = "rozdíl A-B"; entity = ("cena", Measured "Kč") })
     in
-    let formula : (vyrobek_b, e_cena) expr_formula proof =
+    let diff_spec : (celkem, vyrobek_a, vyrobek_b * vyrobek_b, e_cena) comp_diff proof =
       Axiom
-        (PExprFormula
-           { target = "výrobek B"; entity = ("cena", Measured "Kč") })
+        (PCompDiff
+           {
+             minuend = "celkem";
+             subtrahend = "rozdíl A-B";
+             diff = "2 × výrobek B";
+             entity = ("cena", Measured "Kč");
+           })
     in
-    expr whole ++ diff_cont =: formula
+    let two_b : (vyrobek_b * vyrobek_b, e_cena) container proof =
+      DeriveCompDiff (whole, diff_cont, diff_spec)
+    in
+    let equal_parts :
+        (vyrobek_b * vyrobek_b, vyrobek_b * (vyrobek_b * unit), cena) ratios proof =
+      Axiom
+        (PRatios
+           {
+             whole = "2 × výrobek B";
+             parts = "výrobek B" :: "výrobek B (2)" :: Nil;
+             kind = "cena";
+           })
+    in
+    FromRatios
+      {
+        ratios = equal_parts;
+        known = two_b;
+        known_role = Whole;
+        target_role = Part Here;
+      }
 
   let part_b_from_whole : (vyrobek_b, e_cena) container proof =
     PartFromWhole (whole, DeriveComplement (ratio_a, comp_rest_b))
@@ -470,7 +494,11 @@ module Shapes = struct
       let area_expr : (obsah, e_obsah) expr_formula proof =
         Axiom
           (PExprFormula
-             { target = "obsah"; entity = ("obsah", Measured "cm2") })
+             {
+               target = "obsah";
+               entity = ("obsah", Measured "cm2");
+               formula = Circle_S;
+             })
       in
       expr radius =: area_expr
 
@@ -478,7 +506,11 @@ module Shapes = struct
       let vol_expr : (objem, e_objem) expr_formula proof =
         Axiom
           (PExprFormula
-             { target = "objem"; entity = ("objem", Measured "cm3") })
+             {
+               target = "objem";
+               entity = ("objem", Measured "cm3");
+               formula = Cylinder_V;
+             })
       in
       expr radius ++ height =: vol_expr
 
@@ -486,7 +518,11 @@ module Shapes = struct
       let area_expr : (povrch, e_obsah) expr_formula proof =
         Axiom
           (PExprFormula
-             { target = "povrch"; entity = ("obsah", Measured "cm2") })
+             {
+               target = "povrch";
+               entity = ("obsah", Measured "cm2");
+               formula = Cylinder_S;
+             })
       in
       expr radius ++ height =: area_expr
 
@@ -659,21 +695,12 @@ module Kytice = struct
          })
 
   let statice_count : (statice, e_kvetina) container proof =
-    let diff_in : (rozdil_r_s, e_kvetina) container proof =
+    let pomer_ruze_statice : (ruze, statice, k_kvetina) comp_ratio proof =
       Axiom
-        (PContainer
-           { agent = "rozdíl růže - statice"; entity = ("květiny", Counted) })
+        (PCompRatio
+           { agent_a = "růže"; agent_b = "statice"; kind = "květiny" })
     in
-    let ratio_in : (pomer_r_s, e_kvetina) container proof =
-      Axiom
-        (PContainer
-           { agent = "poměr růže : statice"; entity = ("květiny", Counted) })
-    in
-    let statice_expr : (statice, e_kvetina) expr_formula proof =
-      Axiom
-        (PExprFormula { target = "statice"; entity = ("květiny", Counted) })
-    in
-    expr diff_in ++ ratio_in =: statice_expr
+    PartFromCompAndRatio (rozdil_ruze_statice, pomer_ruze_statice)
 
   let chryzantema_count : (chryzantema, e_kvetina) container proof =
     FromRatios
@@ -700,7 +727,7 @@ module Kytice = struct
     print_endline "=== 7. Kytice ===";
     print_deduction_tree theorem;
     assert_prop_str "Kytice" theorem "C(kytice, cena [Kč])";
-    assert_metrics "Kytice" theorem ~expected_depth:4 ~expected_width:15
+    assert_metrics "Kytice" theorem ~expected_depth:4 ~expected_width:12
 end
 
 (* 8. 4-složkový rozpočet (N-ary RATIOS z deduction/bin/main.ml) *)

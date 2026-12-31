@@ -20,7 +20,7 @@ type _ prop_info =
   | PGcd : { whole : string; entity : 'u entity } -> ('w, 'k * 'u) gcd prop_info
   | PLcd : { whole : string; entity : 'u entity } -> ('w, 'k * 'u) lcd prop_info
   | PProportion : { k1 : string; k2 : string; inverse : bool } -> ('k1, 'k2, 'inv) proportion prop_info
-  | PExprFormula : { target : string; entity : 'u entity } -> ('t, 'k * 'u) expr_formula prop_info
+  | PExprFormula : { target : string; entity : 'u entity; formula : formula_name } -> ('t, 'k * 'u) expr_formula prop_info
   | PSequenceRule : { seq : string; entity : 'u entity } -> ('seq, 'pos, 'k * 'u) sequence_rule prop_info
   | PAgentEq : { from_agent : string; to_agent : string; entity : 'u entity } -> ('a, 'b, 'k * 'u) agent_eq prop_info
   | PEntityEq : { agent : string; from_kind : string; to_kind : string; unit_spec : 'u unit_spec } -> ('a, 'k1, 'k2, 'u) entity_eq prop_info
@@ -90,8 +90,9 @@ let format_prop : type p. p prop_info -> string = function
   | PProportion { k1; k2; inverse } ->
       let dir = if inverse then "nepřímá" else "přímá" in
       Printf.sprintf "PROPORTION[%s](%s <-> %s)" dir k1 k2
-  | PExprFormula { target; entity } ->
-      Printf.sprintf "EVAL-EXPR(%s, %s)" target (format_entity entity)
+  | PExprFormula { target; entity; formula } ->
+      Printf.sprintf "EVAL-EXPR(%s, %s, %s)" target (format_entity entity)
+        (string_of_formula formula)
   | PSequenceRule { seq; entity } ->
       Printf.sprintf "SEQUENCE(%s, %s)" seq (format_entity entity)
   | PAgentEq { from_agent; to_agent; entity } ->

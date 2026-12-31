@@ -58,8 +58,8 @@ module KvadrHranolyPure = struct
   let maly_objem : (maly_objem, e_objem) container proof =
     expr
       (expr
-         (expr delka
-         =: (PureAxiom : (maly_delsi_odvesna, e_delka) expr_formula proof))
+         (PartFromWhole
+            (delka, (PureAxiom : (delka_a, maly_delsi_odvesna, k_delka) ratio proof)))
        ++ sirka
       =: (PureAxiom : (maly_podstava, e_obsah) expr_formula proof))
       ++ vyska
@@ -75,9 +75,10 @@ module KvadrHranolyPure = struct
     + Scale
         ( (prod
              (expr
-                (expr delka
-                =: (PureAxiom
-                     : (maly_delsi_odvesna, e_delka) expr_formula proof))
+                (PartFromWhole
+                   ( delka,
+                     (PureAxiom
+                       : (delka_a, maly_delsi_odvesna, k_delka) ratio proof) ))
               ++ sirka
              =: (PureAxiom : (prepona, e_delka) expr_formula proof))
            * vyska

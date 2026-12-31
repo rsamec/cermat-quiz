@@ -1,4 +1,4 @@
-(lang dune 3.25)
+(lang dune 3.23)
 
 (name deduction)
 
@@ -22,5 +22,21 @@
  (depends ocaml)
  (tags
   ("add topics" "to describe" your project)))
+
+(package
+ (name my-deduce)
+ (synopsis "Standalone deduction library")
+ (description "Standalone deduction library with generated interface")
+ (depends ocaml))
+
+(package
+ (name my-eval)
+ (synopsis "Evaluation and SMT verification library for my-deduce deduction trees")
+ (description "Separates type-checking (my-deduce) from SMT-based numeric evaluation and step verification using smtml and Alt-Ergo")
+ (depends
+  ocaml
+  my-deduce
+  smtml
+  alt-ergo))
 
 ; See the complete stanza docs at https://dune.readthedocs.io/en/stable/reference/dune-project/index.html

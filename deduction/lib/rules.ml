@@ -47,6 +47,9 @@ and _ proof =
   | ApplyCompRatioInvert :
       ('a, 'k * 'u) container proof * ('a, 'b, 'k) comp_ratio proof
       -> ('b, 'k * 'u) container proof
+  | PartFromCompAndRatio :
+      ('a, 'b, 'k * 'u) comp proof * ('a, 'b, 'k) comp_ratio proof
+      -> ('b, 'k * 'u) container proof
   | DeriveCompDiff :
       ('m, 'e) container proof
       * ('s, 'e) container proof

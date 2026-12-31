@@ -1,0 +1,3 @@
+(tests
+ (names test_eval ctedu_2026_11_03 solutions_M9B_2026 autobus)
+ (libraries my-deduce my-eval))

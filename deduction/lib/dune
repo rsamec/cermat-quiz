@@ -1,2 +1,3 @@
 (library
- (name deduction))
+ (name deduction)
+ (public_name deduction))
